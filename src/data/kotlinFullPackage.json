@@ -1,0 +1,622 @@
+{
+  "schema_version": 1,
+  "language": {
+    "id": "kotlin",
+    "name": "Kotlin",
+    "version": "2.1",
+    "icon": "kt",
+    "color": "#7F52FF",
+    "description": "Полный справочник Kotlin 2.1 и Kotlin для Android на русском: основы, ООП, корутины, Flow, Compose, Room и Gradle."
+  },
+  "docs": [
+    {
+      "id": "kotlin-введение-в-kotlin-и-структура-программы",
+      "lang_id": "kotlin",
+      "category": "Основы",
+      "title": "Введение в Kotlin и структура программы",
+      "slug": "введение-в-kotlin-и-структура-программы",
+      "sort_order": 1,
+      "tags": [
+        "intro",
+        "main",
+        "package",
+        "import",
+        "jvm",
+        "android"
+      ],
+      "content_md": "# Введение в Kotlin и структура программы\n\n**Kotlin** — современный статически типизированный язык программирования от JetBrains, полностью совместимый с Java/JVM, а также компилируемый в Android (ART/DEX), JS, Wasm и Native (iOS/Desktop). С 2019 года Kotlin является **официальным приоритетным языком для Android-разработки**.\n\n## Почему Kotlin удобен на практике\n\n- **Безопасность типов и Null Safety:** защита от `NullPointerException` встроена прямо в систему типов.\n- **Лаконичность:** меньше шаблонного кода (`data class`, вывод типов, свойства вместо геттеров/сеттеров).\n- **100% совместимость с Java:** можно вызывать любой Java-код из Kotlin и наоборот.\n- **Встроенная асинхронность:** корутины (`kotlinx.coroutines`) и потоки `Flow`.\n\n## Первая программа и точка входа `main`\n\nТочка в конце строки (`;`) в Kotlin не обязательна.\n\n```kotlin\npackage dev.rudocs.kotlin.basics\n\nimport kotlin.math.PI\n\nfun main() {\n    println(\"Привет, Kotlin!\")\n    println(\"Число Пи ≈ $PI\")\n}\n```\n\nНачиная с Kotlin 1.3 параметр `args: Array<String>` в `main` можно опускать, если аргументы командной строки не используются:\n\n```kotlin\nfun main(args: Array<String>) {\n    println(\"Аргументов передано: ${args.size}\")\n}\n```\n\n## Пакеты (`package`) и импорты (`import`)\n\n- Пакет объявляется в первой строке файла. В отличие от Java, структура папок не обязана строго совпадать с именем пакета, хотя это рекомендуется.\n- Псевдонимы импорта (`as`) помогают избежать конфликтов одинаковых имён:\n\n```kotlin\nimport java.sql.Date as SqlDate\nimport java.util.Date as UtilDate\n\nfun showDates() {\n    val today = UtilDate()\n    val sqlDate = SqlDate(today.time)\n    println(\"$today -> $sqlDate\")\n}\n```"
+    },
+    {
+      "id": "kotlin-переменные-числа-беззнаковые-типы-и-побитовые-операции",
+      "lang_id": "kotlin",
+      "category": "Основы",
+      "title": "Переменные, числа, беззнаковые типы и побитовые операции",
+      "slug": "переменные-числа-беззнаковые-типы-и-побитовые-операции",
+      "sort_order": 2,
+      "tags": [
+        "val",
+        "var",
+        "const",
+        "Int",
+        "Long",
+        "Float",
+        "Double",
+        "UInt",
+        "boxing",
+        "bitwise"
+      ],
+      "content_md": "# Переменные, числа и беззнаковые типы\n\nВ Kotlin на уровне синтаксиса всё представлено объектами, но компилятор автоматически использует примитивные типы JVM (`int`, `long`, `double`) для non-null переменных, устраняя накладные расходы на память.\n\n## `val`, `var` и `const val`\n\n| Объявление | Изменяемость | Особенности |\n| --- | --- | --- |\n| `val` | Неизменяемая ссылка (read-only) | Значение может вычисляться в рантайме; само содержимое мутабельного объекта можно менять |\n| `var` | Изменяемая переменная | Можно переназначать новое значение совместимого типа |\n| `const val` | Константа времени компиляции | Только top-level или внутри `object` / `companion object`; только примитивы и `String` |\n\n```kotlin\nconst val APP_VERSION = \"2.1.0\"\n\nfun main() {\n    val language = \"Kotlin\"      // String выведен автоматически\n    var progress: Int = 10       // явный тип\n    progress += 15\n    println(\"$language: $progress%\")\n}\n```\n\n## Целочисленные и вещественные типы (точные диапазоны)\n\n| Тип | Бит | Диапазон / точность (IEEE 754) | Суффикс / пример |\n| --- | --- | --- | --- |\n| `Byte` | 8 | `-128 .. 127` | `val b: Byte = 127` |\n| `Short` | 16 | `-32 768 .. 32 767` | `val s: Short = 32_000` |\n| `Int` | 32 | `-2 147 483 648 .. 2 147 483 647` | `val i = 1_000_000` |\n| `Long` | 64 | `-2^63 .. 2^63 - 1` | `val l = 1_000_000L` |\n| `Float` | 32 | ~6–7 десятичных знаков точности | `val f = 3.14f` |\n| `Double` | 64 | ~15–16 десятичных знаков точности | `val d = 3.1415926535` |\n\n### Отсутствие неявного расширения и деление целых чисел\n\nВ Kotlin **нет автоматического преобразования** `Int` в `Long` или `Double`:\n\n```kotlin\nval a: Int = 5\nval b: Long = a.toLong()          // требуется явный вызов toLong()\nval intDiv = 5 / 2                // 2 (дробная часть отбрасывается)\nval realDiv = 5 / 2.toDouble()    // 2.5\n```\n\n### Представление на JVM и упаковка (`Int?`)\n\nNullable-ссылка (`Int?`) или generic (`List<Int>`) упаковываются в `java.lang.Integer`. На JVM числа в диапазоне `-128..127` кешируются:\n\n```kotlin\nval a: Int = 1000\nval boxedA: Int? = a\nval anotherBoxedA: Int? = a\n\nprintln(boxedA == anotherBoxedA)   // true  (одинаковое значение)\nprintln(boxedA === anotherBoxedA)  // false (разные объекты в памяти!)\n```\n\n## Беззнаковые целые числа (`UByte`, `UShort`, `UInt`, `ULong`)\n\nСтабильны с Kotlin 1.5, реализованы как inline `value class` без лишних аллокаций:\n\n```kotlin\nval uByte: UByte = 255u\nval uInt: UInt = 4_000_000_000u\nval uLong: ULong = 100uL\n```\n\n## Полный набор побитовых операций (для `Int` и `Long`)\n\n```kotlin\nval x = 0b0010_1100\nval shl = x shl 2    // сдвиг влево (<<)\nval shr = x shr 2    // арифметический сдвиг вправо с сохранением знака (>>)\nval ushr = x ushr 2  // логический беззнаковый сдвиг вправо (>>>)\nval and = x and 0x0F // побитовое И (&)\nval or = x or 0x01   // побитовое ИЛИ (|)\nval xor = x xor 0xFF // исключающее ИЛИ (^)\nval inv = x.inv()    // побитовая инверсия (~)\n```"
+    },
+    {
+      "id": "kotlin-символы-char-логический-тип-и-массивы-array",
+      "lang_id": "kotlin",
+      "category": "Основы",
+      "title": "Символы (Char), логический тип и массивы (Array)",
+      "slug": "символы-char-логический-тип-и-массивы-array",
+      "sort_order": 3,
+      "tags": [
+        "Char",
+        "Boolean",
+        "Array",
+        "IntArray",
+        "contentEquals",
+        "primitives"
+      ],
+      "content_md": "# Символы (`Char`), логический тип и массивы (`Array`)\n\n## Логический тип (`Boolean`)\n\nТип `Boolean` принимает значения `true` или `false`. На JVM nullable-тип `Boolean?` упаковывается в объект `java.lang.Boolean`.\n\nВстроенные операции:\n- `||` — ленивое логическое ИЛИ (второй операнд не вычисляется, если первый `true`);\n- `&&` — ленивое логическое И (второй операнд не вычисляется, если первый `false`);\n- `!` — отрицание.\n\n## Символы (`Char`)\n\nСимвол заключается в одинарные кавычки `'A'`. В отличие от Java/C, в Kotlin `Char` **не является числом** — напрямую присвоить `Char` переменной `Int` нельзя.\n\n```kotlin\nval letter: Char = 'K'\nval unicodeChar: Char = '\\u042F' // 'Я'\n\n// Преобразование цифры-символа в число:\nval digitChar = '7'\nval digitInt: Int = digitChar.digitToInt() // 7 (безопасная альтернатива устаревшему toInt())\n```\n\n## Массивы (`Array<T>` и примитивные массивы)\n\nВ Kotlin используйте массивы только когда этого требует низкоуровневый API или производительность (в остальных случаях предпочтительнее `List`).\n\n### Создание массивов\n\n```kotlin\n// 1. Из значений\nval names = arrayOf(\"Kotlin\", \"Java\")\n\n// 2. Пустой массив заданного размера с null\nval empty = arrayOfNulls<String>(3) // [null, null, null]\n\n// 3. Через фабрику с индексом\nval squares = Array(5) { i -> (i * i).toString() } // [\"0\", \"1\", \"4\", \"9\", \"16\"]\n```\n\n### Специализированные массивы без упаковки (boxing)\n\nДля примитивов используйте `IntArray`, `LongArray`, `DoubleArray`, `ByteArray` и т.д. — они напрямую транслируются в `int[]`, `long[]`, `double[]`, `byte[]` на JVM:\n\n```kotlin\nval bytes = byteArrayOf(0xCA.toByte(), 0xFE.toByte())\nval ints = IntArray(4) { it * 10 } // [0, 10, 20, 30]\n```\n\n### Сравнение массивов\n\nОператор `==` для массивов сравнивает **ссылки** (как в Java), а не содержимое! Для сравнения элементов используйте `contentEquals` и `contentDeepEquals`:\n\n```kotlin\nval a = intArrayOf(1, 2, 3)\nval b = intArrayOf(1, 2, 3)\n\nprintln(a == b)             // false (разные ссылки!)\nprintln(a.contentEquals(b)) // true (одинаковое содержимое)\n```"
+    },
+    {
+      "id": "kotlin-строки-шаблоны-и-multi-dollar-интерполяция-kotlin-2-1",
+      "lang_id": "kotlin",
+      "category": "Основы",
+      "title": "Строки, шаблоны и Multi-dollar интерполяция (Kotlin 2.1)",
+      "slug": "строки-шаблоны-и-multi-dollar-интерполяция-kotlin-2-1",
+      "sort_order": 4,
+      "tags": [
+        "String",
+        "templates",
+        "trimIndent",
+        "trimMargin",
+        "multi-dollar",
+        "buildString"
+      ],
+      "content_md": "# Строки, шаблоны и Multi-dollar интерполяция\n\nТип `String` в Kotlin неизменяем (`immutable`). Доступ к символам осуществляется по индексу `s[i]`, а перебор — через `for (ch in s)`.\n\n## Escaped-строки и многострочные (raw) строки\n\n```kotlin\nval escaped = \"Первая строка\\nВторая строка\\tс табуляцией\"\n\n// Тройные кавычки не обрабатывают \\n и не требуют экранировать кавычки\nval sql = \"\"\"\n    SELECT id, title\n    FROM docs\n    WHERE lang_id = 'kotlin'\n    ORDER BY sort_order ASC;\n\"\"\".trimIndent() // убирает общий минимальный отступ слева\n```\n\nДля явного маркера левой границы используйте `trimMargin()` (по умолчанию `|`):\n\n```kotlin\nval text = \"\"\"\n    |Строка 1\n    |  Строка 2 с отступом\n\"\"\".trimMargin()\n```\n\n## Строковые шаблоны и Multi-dollar интерполяция (`$$\"...\"`)\n\n```kotlin\nval lang = \"Kotlin\"\nval version = 2.1\nprintln(\"Язык: $lang, следующая: ${version + 0.1}\")\n```\n\n### Новинка Kotlin 2.1: Multi-dollar string interpolation (Preview)\n\nКогда в строке много буквальных символов `$` (например, JSON Schema, SQL, Regex или Bash-скрипты), префикс из нескольких `$` задаёт, сколько знаков доллара запускают подстановку:\n\n```kotlin\nval tableName = \"docs\"\nval regexPattern = $$\"\"\"^\\d+$$\"\"\" // оба $$ в конце трактуются как литерал $ (в данном случае один $ в конце: $$\"...\" требует $$ для интерполяции)\n\nval jsonSchema = $$\"\"\"\n{\n  \"$schema\": \"https://json-schema.org/draft/2020-12/schema\",\n  \"title\": \"$${tableName}\"\n}\n\"\"\".trimIndent()\n```\n\n> В обычной строке `\"\"\"...\"\"\"` символ `$` нужно было бы писать как `${'$'}`. Префикс `$$` делает одиночный `$` обычным текстом, а подстановку запускает только `$$name` или `$${expr}`.\n\n## Эффективная сборка строк (`buildString`)\n\n```kotlin\nfun formatCatalog(items: List<String>): String = buildString {\n    appendLine(\"# Каталог\")\n    items.forEachIndexed { idx, name ->\n        appendLine(\"${idx + 1}. $name\")\n    }\n}\n```"
+    },
+    {
+      "id": "kotlin-проверки-типов-is-smart-cast-и-приведение-as-as",
+      "lang_id": "kotlin",
+      "category": "Основы",
+      "title": "Проверки типов (is), Smart Cast и приведение (as / as?)",
+      "slug": "проверки-типов-is-smart-cast-и-приведение-as-as",
+      "sort_order": 5,
+      "tags": [
+        "is",
+        "as",
+        "smart-cast",
+        "type-erasure",
+        "cast"
+      ],
+      "content_md": "# Проверки типов (`is`), Smart Cast и приведение (`as` / `as?`)\n\n## Проверка типа в рантайме (`is` / `!is`)\n\n```kotlin\nfun inspect(obj: Any) {\n    if (obj is String) {\n        println(\"Строка длиной ${obj.length}\")\n    }\n    if (obj !is Int) {\n        println(\"Не целое число\")\n    }\n}\n```\n\n## Умное приведение (Smart Casts) и его ограничения\n\nКомпилятор Kotlin (особенно K2 начиная с 2.0) автоматически приводит тип переменной после проверки `is` или `!= null`, **если гарантировано, что значение не изменится между проверкой и использованием**:\n\n| Объявление | Возможен ли Smart Cast? | Причина |\n| --- | --- | --- |\n| Локальный `val` | Да | Значение не может измениться |\n| Локальный `var` | Да, если не захватывается изменяющей лямбдой | Компилятор отслеживает локальные изменения |\n| `private val` без кастомного геттера | Да | Не может быть переопределено в другом модуле/наследнике |\n| `open val` или свойство с кастомным `get()` | **Нет** | Каждый вызов геттера может вернуть другой объект |\n| Изменяемое свойство класса `var` | **Нет** | Другой поток может изменить поле после проверки |\n\n```kotlin\n// Решение для var-свойства класса: скопировать в локальный val или использовать ?.let\nclass Holder {\n    var payload: Any? = \"Kotlin\"\n\n    fun printIfString() {\n        val local = payload\n        if (local is String) {\n            println(local.uppercase())\n        }\n    }\n}\n```\n\n## Явное приведение: небезопасное `as` и безопасное `as?`\n\n```kotlin\nval x: Any = 42\n// val s: String = x as String // выбросит ClassCastException!\nval safe: String? = x as? String // вернёт null без исключения\n```\n\n## Стирание типов (Type Erasure) и `*`\n\nНа JVM параметры generics стираются в рантайме, поэтому проверить `value is List<String>` напрямую нельзя — используйте звёздную проекцию:\n\n```kotlin\nfun handleCollection(value: Any) {\n    if (value is List<*>) {\n        value.forEach { println(it) }\n    }\n}\n```"
+    },
+    {
+      "id": "kotlin-условия-when-guard-conditions-циклы-и-переходы",
+      "lang_id": "kotlin",
+      "category": "Основы",
+      "title": "Условия, when (Guard conditions), циклы и переходы",
+      "slug": "условия-when-guard-conditions-циклы-и-переходы",
+      "sort_order": 6,
+      "tags": [
+        "if",
+        "when",
+        "guard-conditions",
+        "for",
+        "while",
+        "break",
+        "continue",
+        "return"
+      ],
+      "content_md": "# Условия, `when`, циклы и переходы\n\n## `if` как выражение\n\n```kotlin\nval max = if (a > b) {\n    println(\"Выбран a\")\n    a\n} else {\n    b\n}\n```\n\n## Выражение `when` и Guard Conditions (Kotlin 2.1)\n\nКогда `when` используется как выражение (его результат присваивается или возвращается), ветки должны быть **исчерпывающими** (покрывать все возможные случаи через `else` или `sealed`/`enum`).\n\n```kotlin\nsealed interface Response {\n    data class Ok(val code: Int, val body: String) : Response\n    data class Error(val code: Int) : Response\n}\n\n// Guard conditions (Kotlin 2.1 Preview): дополнительное условие `if` прямо в ветке с субъектом!\nfun describeResponse(res: Response): String = when (res) {\n    is Response.Ok if res.body.isEmpty() -> \"Пустой ответ (${res.code})\"\n    is Response.Ok -> \"Данные: ${res.body}\"\n    is Response.Error if res.code >= 500 -> \"Серверная ошибка ${res.code}\"\n    is Response.Error -> \"Клиентская ошибка ${res.code}\"\n}\n```\n\n## Циклы `for`, прогрессии и итераторы\n\n`for` работает с любым объектом, у которого есть метод `iterator()` (массивы, коллекции, диапазоны):\n\n```kotlin\nfor (i in 1..5) print(\"$i \")       // 1 2 3 4 5\nfor (i in 1..<5) print(\"$i \")      // 1 2 3 4 (открытый сверху диапазон)\nfor (i in 6 downTo 0 step 2) print(\"$i \") // 6 4 2 0\n\nval items = listOf(\"a\", \"b\", \"c\")\nfor (i in items.indices) {\n    println(\"$i: ${items[i]}\")\n}\n```\n\n## Метки (`@label`) и нелокальные `break` / `continue`\n\n```kotlin\nouter@ for (i in 1..5) {\n    for (j in 1..5) {\n        if (j == 3) continue@outer // переход к следующей итерации внешнего цикла\n        if (i == 4 && j == 2) break@outer\n    }\n}\n\n// В Kotlin 2.1 (Preview) break и continue поддерживаются также внутри inline-лямбд (например, forEach):\nfun findFirstPositive(nums: List<Int>): Int? {\n    for (n in nums) {\n        run {\n            if (n <= 0) return@run // локальный возврат из лямбды run\n        }\n        if (n > 0) return n        // нелокальный возврат из всей функции findFirstPositive\n    }\n    return null\n}\n```"
+    },
+    {
+      "id": "kotlin-null-safety-оператор-filternotnull-и-lateinit",
+      "lang_id": "kotlin",
+      "category": "Основы",
+      "title": "Null Safety, оператор !!, filterNotNull и lateinit",
+      "slug": "null-safety-оператор-filternotnull-и-lateinit",
+      "sort_order": 7,
+      "tags": [
+        "null-safety",
+        "nullable",
+        "elvis",
+        "let",
+        "filterNotNull",
+        "lateinit"
+      ],
+      "content_md": "# Null Safety, `filterNotNull` и `lateinit`\n\nСистема типов Kotlin различает ссылки, которые могут хранить `null` (`String?`), и те, которые не могут (`String`), устраняя большинство `NullPointerException` ещё до запуска программы.\n\n## Операторы безопасной работы с `null`\n\n```kotlin\nfun processUser(name: String?, tags: List<String?>) {\n    // 1. Безопасный вызов (?.) и цепочка вызовов\n    val upperLength: Int? = name?.trim()?.uppercase()?.length\n\n    // 2. Элвис-оператор (?:) — значение по умолчанию или ранний выход (throw/return — тип Nothing)\n    val validName: String = name?.takeIf { it.isNotBlank() } ?: \"Аноним\"\n\n    // 3. Безопасное приведение типов (as?)\n    val raw: Any = validName\n    val strOrNull: String? = raw as? String\n\n    // 4. Очистка коллекции от null-элементов\n    val cleanTags: List<String> = tags.filterNotNull()\n\n    println(\"$validName (${upperLength ?: 0}): $cleanTags $strOrNull\")\n}\n```\n\n## Оператор не-null утверждения (`!!`)\n\n`b!!` возвращает значение `b` или выбрасывает `NullPointerException`, если `b == null`. В продакшн-коде предпочтительнее `requireNotNull(b) { \"Понятное сообщение\" }` или `?: error(\"...\")`.\n\n## Отложенная инициализация (`lateinit var`)\n\nПозволяет объявить non-null свойство без инициализации в конструкторе (например, при DI или в `onCreate` Android Activity):\n\n```kotlin\nclass ArticleActivity {\n    lateinit var viewModel: String\n\n    fun onCreate() {\n        viewModel = \"DocsViewModel\"\n    }\n\n    fun safeCheck() {\n        if (::viewModel.isInitialized) {\n            println(viewModel)\n        }\n    }\n}\n```\n\nОграничения `lateinit`:\n- только `var` (для `val` используйте `by lazy`);\n- не в первичном конструкторе;\n- без кастомных `get()` / `set()`;\n- тип не может быть nullable и не может быть примитивом (`Int`, `Double`, `Boolean`)."
+    },
+    {
+      "id": "kotlin-равенство-vs-и-выражения-this",
+      "lang_id": "kotlin",
+      "category": "Основы",
+      "title": "Равенство (== vs ===) и выражения this",
+      "slug": "равенство-vs-и-выражения-this",
+      "sort_order": 8,
+      "tags": [
+        "equality",
+        "equals",
+        "===",
+        "this",
+        "qualified-this"
+      ],
+      "content_md": "# Равенство (`==` vs `===`) и выражения `this`\n\n## Структурное (`==`) и ссылочное (`===`) равенство\n\nВ Kotlin оператор `==` переведён в вызов `equals()`, а не сравнивает ссылки как в Java!\n\n| Оператор | Что проверяет | Поведение с `null` |\n| --- | --- | --- |\n| `a == b` | Структурное равенство (`a?.equals(b) ?: (b === null)`) | Безопасен для `null`, не бросит NPE |\n| `a != b` | Обратное к `a == b` | Безопасен для `null` |\n| `a === b` | Ссылочное равенство (указывают ли на один объект в памяти) | Сравнивает ссылки напрямую |\n| `a !== b` | Обратное к `a === b` | Сравнивает ссылки напрямую |\n\n```kotlin\nval s1 = String(\"Kotlin\".toCharArray())\nval s2 = String(\"Kotlin\".toCharArray())\n\nprintln(s1 == s2)   // true  (одинаковое содержимое)\nprintln(s1 === s2)  // false (два разных объекта в куче)\n```\n\n> Особенность JVM: для чисел `Int` в диапазоне `-128..127` упаковка `Int?` кешируется JVM, поэтому `100 === 100` может дать `true`, а `1000 === 1000` для `Int?` вернёт `false`. Всегда сравнивайте числа через `==`.\n\n### Равенство чисел с плавающей точкой (IEEE 754)\n\nПри статическом типе `Float`/`Double` оператор `==` следует стандарту IEEE 754 (`NaN == NaN` равно `false`, `-0.0 == 0.0` равно `true`). При сравнении через `Any` или `Comparable` используется `equals()`, где `Double.NaN.equals(Double.NaN)` равно `true`.\n\n## Выражения `this` и квалифицированный `this@label`\n\nВнутри вложенных классов или лямбд с получателем (extension lambdas) может быть несколько областей видимости `this`:\n\n```kotlin\nclass Outer { // неявная метка @Outer\n    inner class Inner { // неявная метка @Inner\n        fun Int.extensionMethod() { // получатель Int — метка @extensionMethod\n            val a = this@Outer         // ссылка на экземпляр Outer\n            val b = this@Inner         // ссылка на экземпляр Inner\n            val c = this               // ссылка на получателя Int (42)\n            val d = this@extensionMethod // то же самое, что c\n\n            val lambda = lambdaLabel@{ s: String ->\n                val strReceiver = this@lambdaLabel // ошибка, если лямбда без receiver; в receiver-лямбде это String\n                println(\"$a $b $c $d $s\")\n            }\n            lambda(\"ok\")\n        }\n    }\n}\n```"
+    },
+    {
+      "id": "kotlin-функции-аргументы-по-умолчанию-vararg-и-tailrec",
+      "lang_id": "kotlin",
+      "category": "Функции и DSL",
+      "title": "Функции, аргументы по умолчанию, vararg и tailrec",
+      "slug": "функции-аргументы-по-умолчанию-vararg-и-tailrec",
+      "sort_order": 9,
+      "tags": [
+        "fun",
+        "default-args",
+        "named-args",
+        "vararg",
+        "infix",
+        "tailrec",
+        "Unit"
+      ],
+      "content_md": "# Функции, параметры, `infix` и `tailrec`\n\n## Объявление, `Unit` и однострочные функции\n\n```kotlin\nfun double(x: Int): Int = x * 2 // return-тип может выводиться для expression-body\n\n// Для функций с телом в { ... } тип Unit можно не писать, а любой другой тип указывать обязательно\nfun logMessage(text: String) {\n    println(text)\n}\n```\n\n## Аргументы по умолчанию, именованные параметры и `vararg`\n\n```kotlin\nfun formatHeader(\n    title: String,\n    level: Int = 1,\n    prefix: String = \"#\"\n): String = \"${prefix.repeat(level)} $title\"\n\n// Именованные параметры можно передавать в любом порядке (обязательно после позиционных)\nval h2 = formatHeader(title = \"Корутины\", level = 2)\n\nfun collectTags(vararg items: String, uppercase: Boolean = false): List<String> =\n    items.map { if (uppercase) it.uppercase() else it }\n\nval extra = arrayOf(\"flow\", \"suspend\")\nval tags = collectTags(\"kotlin\", *extra, uppercase = true) // * — spread-оператор\n```\n\n## Инфиксные функции (`infix`)\n\nТребования: функция-член класса или расширение, ровно **1** параметр (не `vararg` и без значения по умолчанию). Приоритет `infix` ниже арифметических операторов, но выше `&&`/`||`:\n\n```kotlin\ninfix fun Int.pow(exp: Int): Long {\n    var res = 1L\n    repeat(exp) { res *= this }\n    return res\n}\n\nval eight = 2 pow 3 // 8\n```\n\n## Хвостовая рекурсия (`tailrec`)\n\nКомпилятор преобразует `tailrec`-функцию в цикл без риска `StackOverflowError`, если рекурсивный вызов является **последней** операцией:\n\n```kotlin\ntailrec fun findRoot(x: Double, eps: Double = 1e-10): Double {\n    val next = 0.5 * (x + 2.0 / x)\n    return if (kotlin.math.abs(x - next) < eps) next else findRoot(next, eps)\n}\n```"
+    },
+    {
+      "id": "kotlin-лямбды-функции-высшего-порядка-и-sam",
+      "lang_id": "kotlin",
+      "category": "Функции и DSL",
+      "title": "Лямбды, функции высшего порядка и SAM",
+      "slug": "лямбды-функции-высшего-порядка-и-sam",
+      "sort_order": 10,
+      "tags": [
+        "lambda",
+        "hof",
+        "it",
+        "sam",
+        "fun-interface",
+        "closure"
+      ],
+      "content_md": "# Лямбды, функции высшего порядка и SAM\n\nВ Kotlin функции можно хранить в переменных, передавать в параметры и возвращать из других функций.\n\n## Синтаксис лямбда-выражений\n\n- Если лямбда — **последний аргумент** функции, её можно вынести за круглые скобки (trailing lambda).\n- Если у лямбды **один параметр**, его можно не объявлять, используя неявное имя `it`.\n- Неиспользуемый параметр принято называть `_`.\n\n```kotlin\nval multiply: (Int, Int) -> Int = { a, b -> a * b }\n\nfun processItems(items: List<String>, onMatch: (String) -> Unit) {\n    items.filter { it.startsWith(\"K\") }\n        .forEach { onMatch(it) }\n}\n\nfun main() {\n    processItems(listOf(\"Kotlin\", \"Java\", \"Ktor\")) { item ->\n        println(\"Найдено: $item\")\n    }\n\n    val map = mapOf(\"kt\" to \"Kotlin\", \"py\" to \"Python\")\n    map.forEach { (_, name) -> println(name) }\n}\n```\n\n## Ссылки на функции (`::`)\n\n```kotlin\nfun isEven(n: Int) = n % 2 == 0\n\nval evens = listOf(1, 2, 3, 4).filter(::isEven)\n```\n\n## Функциональные интерфейсы (`fun interface` / SAM)\n\nЕсли интерфейс имеет ровно один абстрактный метод (Single Abstract Method), его можно инстанцировать лямбдой:\n\n```kotlin\nfun interface OnArticleClickListener {\n    fun onClick(articleId: String)\n}\n\nfun setListener(listener: OnArticleClickListener) {\n    listener.onClick(\"kotlin-coroutines\")\n}\n\n// Вызов через лямбду:\nval setup = setListener { id -> println(\"Открыта статья: $id\") }\n```"
+    },
+    {
+      "id": "kotlin-функции-расширения-и-свойства-расширения",
+      "lang_id": "kotlin",
+      "category": "Функции и DSL",
+      "title": "Функции-расширения и свойства-расширения",
+      "slug": "функции-расширения-и-свойства-расширения",
+      "sort_order": 11,
+      "tags": [
+        "extension",
+        "receiver",
+        "this",
+        "nullable-receiver"
+      ],
+      "content_md": "# Функции-расширения и свойства-расширения\n\nРасширения (Extensions) позволяют добавлять новую функциональность к существующим классам (включая классы Android SDK или `String`) без наследования и паттерна Decorator.\n\n## Функции-расширения\n\n```kotlin\nfun String.toSlug(): String =\n    lowercase()\n        .trim()\n        .replace(Regex(\"[^a-zа-яё0-9]+\"), \"-\")\n        .trim('-')\n\nval slug = \"Kotlin для Android 2.1!\".toSlug() // \"kotlin-для-android-2-1\"\n```\n\n## Расширения для nullable-типов\n\n```kotlin\nfun String?.orPlaceholder(fallback: String = \"Нет данных\"): String =\n    if (this.isNullOrBlank()) fallback else this.trim()\n\nval title: String? = null\nprintln(title.orPlaceholder(\"Без заголовка\"))\n```\n\n## Свойства-расширения\n\nУ свойств-расширений нет backing field (поля памяти), поэтому можно определять только `get()`:\n\n```kotlin\nval <T> List<T>.lastIndexOrZero: Int\n    get() = if (isEmpty()) 0 else size - 1\n```\n\n## Важные особенности\n\n- Расширения разрешаются **статически** (по объявленному типу переменной, а не по фактическому типу объекта в рантайме).\n- Если у класса уже есть метод с такой же сигнатурой, приоритет всегда у собственного метода класса.\n- Расширения не видят `private` и `protected` членов расширяемого класса."
+    },
+    {
+      "id": "kotlin-inline-функции-reified-и-создание-dsl",
+      "lang_id": "kotlin",
+      "category": "Функции и DSL",
+      "title": "Inline-функции, reified и создание DSL",
+      "slug": "inline-функции-reified-и-создание-dsl",
+      "sort_order": 12,
+      "tags": [
+        "inline",
+        "noinline",
+        "crossinline",
+        "reified",
+        "dsl",
+        "DslMarker"
+      ],
+      "content_md": "# `inline`-функции, `reified` и создание DSL\n\nМодификатор `inline` указывает компилятору встроить байткод функции и переданных ей лямбд прямо в место вызова. Это устраняет создание лишних объектов-функций и открывает доступ к `reified`-типам.\n\n## `inline` и `reified` (сохранение типа generic в рантайме)\n\nИз-за стирания типов на JVM (Type Erasure) внутри обычной функции нельзя написать `value is T` или `T::class.java`. С `inline` и `reified` это работает:\n\n```kotlin\ninline fun <reified T> List<*>.filterByType(): List<T> =\n    filterIsInstance<T>()\n\ninline fun <reified T : Any> parseJsonPlaceholder(json: String): String {\n    return \"Парсим ${T::class.simpleName} из $json\"\n}\n```\n\n## `noinline` и `crossinline`\n\n- `noinline` — запрещает инлайнить конкретный лямбда-параметр (например, если её нужно сохранить в переменную).\n- `crossinline` — разрешает передать лямбду в другой контекст выполнения (например, внутрь `Runnable`), запрещая нелокальный `return`.\n\n```kotlin\ninline fun runAsync(crossinline task: () -> Unit, noinline onDone: () -> Unit) {\n    Thread {\n        task() // здесь нельзя сделать return из внешней функции\n        onDone()\n    }.start()\n}\n```\n\n## Типобезопасный DSL с `Lambda with Receiver`\n\nЛямбда с получателем `HtmlBuilder.() -> Unit` делает `this` внутри блока ссылкой на `HtmlBuilder`:\n\n```kotlin\n@DslMarker\nannotation class DocDsl\n\n@DocDsl\nclass SectionBuilder(val title: String) {\n    private val items = mutableListOf<String>()\n    fun item(text: String) { items += text }\n    override fun toString() = \"$title: $items\"\n}\n\nfun section(title: String, block: SectionBuilder.() -> Unit): SectionBuilder =\n    SectionBuilder(title).apply(block)\n\nval built = section(\"Основы Kotlin\") {\n    item(\"Null Safety\")\n    item(\"Корутины\")\n}\n```"
+    },
+    {
+      "id": "kotlin-деструктуризация-и-полная-таблица-перегрузки-операторов",
+      "lang_id": "kotlin",
+      "category": "Функции и DSL",
+      "title": "Деструктуризация и полная таблица перегрузки операторов",
+      "slug": "деструктуризация-и-полная-таблица-перегрузки-операторов",
+      "sort_order": 13,
+      "tags": [
+        "destructuring",
+        "componentN",
+        "operator",
+        "plus",
+        "compareTo",
+        "invoke"
+      ],
+      "content_md": "# Деструктуризация и перегрузка операторов\n\n## Деструктурирующие объявления (`Destructuring`)\n\nДеструктуризация разворачивает объект в несколько переменных с помощью функций `operator fun component1()`, `component2()`, ...\n\n```kotlin\ndata class SearchMatch(val docId: String, val score: Double, val snippet: String)\n\nfun showMatch(match: SearchMatch) {\n    // Неиспользуемые поля пропускаем через _ (component2 не вызовется)\n    val (id, _, text) = match\n    println(\"$id: $text\")\n}\n\n// Деструктуризация в циклах Map и лямбдах\nfun iterate(map: Map<String, Int>) {\n    for ((key, value) in map) {\n        println(\"$key -> $value\")\n    }\n    map.forEach { (key, _) -> println(key) }\n}\n```\n\n## Полная таблица перегрузки операторов (`operator fun`)\n\n### Унарные и инкремент/декремент\n\n| Выражение | Вызываемая функция |\n| --- | --- |\n| `+a` / `-a` / `!a` | `a.unaryPlus()` / `a.unaryMinus()` / `a.not()` |\n| `a++` / `a--` | `a.inc()` / `a.dec()` (возвращают новое значение, не мутируют!) |\n\n### Бинарные, сравнение и доступ по индексу\n\n| Выражение | Вызываемая функция |\n| --- | --- |\n| `a + b` / `a - b` / `a * b` / `a / b` / `a % b` | `plus` / `minus` / `times` / `div` / `rem` |\n| `a..b` / `a..<b` | `a.rangeTo(b)` / `a.rangeUntil(b)` |\n| `a in b` / `a !in b` | `b.contains(a)` / `!b.contains(a)` |\n| `a[i]` / `a[i, j]` | `a.get(i)` / `a.get(i, j)` |\n| `a[i] = v` | `a.set(i, v)` |\n| `a(x, y)` | `a.invoke(x, y)` |\n| `a += b` | `a.plusAssign(b)` (или `a = a.plus(b)`, если `plusAssign` нет) |\n| `a > b`, `a <= b` | `a.compareTo(b) > 0`, `a.compareTo(b) <= 0` |"
+    },
+    {
+      "id": "kotlin-классы-порядок-инициализации-свойства-и-видимость",
+      "lang_id": "kotlin",
+      "category": "ООП",
+      "title": "Классы, порядок инициализации, свойства и видимость",
+      "slug": "классы-порядок-инициализации-свойства-и-видимость",
+      "sort_order": 14,
+      "tags": [
+        "class",
+        "constructor",
+        "init",
+        "getter",
+        "setter",
+        "backing-property",
+        "visibility"
+      ],
+      "content_md": "# Классы, порядок инициализации, свойства и видимость\n\n## Первичный конструктор и порядок инициализации\n\nВо время создания экземпляра блоки `init` и инициализаторы свойств выполняются **строго в порядке их объявления сверху вниз**:\n\n```kotlin\nclass Article(\n    val id: String,\n    var title: String,\n    category: String = \"Общее\"\n) {\n    val firstProp = \"1. Категория: ${category.trim()}\".also(::println)\n\n    init {\n        println(\"2. Первый блок init для $id\")\n        require(id.isNotBlank()) { \"id не может быть пустым\" }\n    }\n\n    val secondProp = \"3. Длина заголовка: ${title.length}\".also(::println)\n\n    // Вторичный конструктор обязан делегировать первичному через this(...)\n    // и выполняется ПОСЛЕ всех блоков init!\n    constructor(title: String) : this(\n        id = title.lowercase().replace(\" \", \"-\"),\n        title = title\n    ) {\n        println(\"4. Тело вторичного конструктора\")\n    }\n}\n```\n\n## Backing Field (`field`) и Backing Property (`_items`)\n\n```kotlin\nclass ProgressTracker {\n    var percent: Int = 0\n        set(value) {\n            field = value.coerceIn(0, 100) // field обращается к полю памяти, без рекурсии\n        }\n\n    // Паттерн Backing Property: изменяемый внутри, read-only снаружи\n    private val _history = mutableListOf<Int>()\n    val history: List<Int>\n        get() = _history\n\n    fun record() { _history += percent }\n}\n```\n\n## Полная таблица модификаторов видимости\n\n| Модификатор | На верхнем уровне файла | Внутри класса / интерфейса |\n| --- | --- | --- |\n| `public` (по умолчанию) | Видно везде | Видно везде, где виден класс |\n| `private` | Видно только внутри этого `.kt`-файла | Видно только внутри этого класса (в отличие от Java, не видно из того же пакета) |\n| `protected` | Не применимо | Видно внутри класса и его подклассов (не видно из того же пакета!) |\n| `internal` | Видно внутри одного модуля сборки | Видно везде внутри того же модуля, где виден класс |"
+    },
+    {
+      "id": "kotlin-наследование-абстрактные-классы-и-интерфейсы",
+      "lang_id": "kotlin",
+      "category": "ООП",
+      "title": "Наследование, абстрактные классы и интерфейсы",
+      "slug": "наследование-абстрактные-классы-и-интерфейсы",
+      "sort_order": 15,
+      "tags": [
+        "inheritance",
+        "open",
+        "abstract",
+        "interface",
+        "override"
+      ],
+      "content_md": "# Наследование, абстрактные классы и интерфейсы\n\nВсе классы и методы в Kotlin по умолчанию являются **`final`** — наследоваться от них и переопределять их нельзя без явного ключевого слова `open` (или `abstract`).\n\n## `open`, `abstract` и `override`\n\n```kotlin\nabstract class BaseRepository(val dbName: String) {\n    abstract fun loadCount(): Int\n\n    open fun describe(): String = \"Репозиторий $dbName\"\n}\n\nclass SqliteRepository : BaseRepository(\"rudocs.db\") {\n    override fun loadCount(): Int = 42\n\n    override fun describe(): String = \"${super.describe()} [FTS5]\"\n}\n```\n\n## Интерфейсы со свойствами и реализацией по умолчанию\n\nВ Kotlin интерфейсы могут содержать методы с реализацией и абстрактные свойства (но не могут хранить состояние в backing field).\n\n```kotlin\ninterface Searchable {\n    val indexName: String\n    fun search(query: String): List<String>\n\n    fun supportsEmptyQuery(): Boolean = false\n}\n\ninterface Cacheable {\n    fun clearCache()\n    fun supportsEmptyQuery(): Boolean = true\n}\n\nclass DocEngine : Searchable, Cacheable {\n    override val indexName: String = \"docs_fts\"\n\n    override fun search(query: String): List<String> = listOf(query)\n\n    override fun clearCache() { /* ... */ }\n\n    // Разрешение конфликта одинаковых методов по умолчанию:\n    override fun supportsEmptyQuery(): Boolean = super<Searchable>.supportsEmptyQuery()\n}\n```"
+    },
+    {
+      "id": "kotlin-data-class-и-inline-value-class",
+      "lang_id": "kotlin",
+      "category": "ООП",
+      "title": "Data Class и Inline Value Class",
+      "slug": "data-class-и-inline-value-class",
+      "sort_order": 16,
+      "tags": [
+        "data-class",
+        "copy",
+        "destructuring",
+        "value-class",
+        "JvmInline"
+      ],
+      "content_md": "# `data class` и `value class`\n\n## `data class` — модели данных без шаблонного кода\n\nДля `data class` компилятор автоматически генерирует:\n- `equals()` и `hashCode()` (по свойствам из первичного конструктора);\n- `toString()` в читаемом формате;\n- `copy()` для иммутабельного обновления;\n- `component1()`, `component2()`, ... для деструктуризации.\n\n```kotlin\ndata class LanguagePack(\n    val id: String,\n    val name: String,\n    val version: String,\n    val isDownloaded: Boolean = false\n)\n\nfun demo() {\n    val kotlinPack = LanguagePack(\"kotlin\", \"Kotlin\", \"2.1\")\n    val installed = kotlinPack.copy(isDownloaded = true)\n\n    val (id, name, ver) = installed\n    println(\"$id: $name v$ver\")\n}\n```\n\n> Важно: свойства, объявленные внутри тела `data class` (а не в первичном конструкторе), **не участвуют** в `equals`, `hashCode` и `copy`.\n\n## Inline `value class` (`@JvmInline`)\n\nПозволяет создавать типобезопасные обёртки вокруг примитивов/строк **без аллокации лишнего объекта** в рантайме (в байткоде используется базовое значение):\n\n```kotlin\n@JvmInline\nvalue class ArticleId(val raw: String) {\n    init {\n        require(raw.isNotBlank()) { \"ArticleId не должен быть пустым\" }\n    }\n}\n\n@JvmInline\nvalue class LanguageId(val raw: String)\n\nfun openArticle(lang: LanguageId, article: ArticleId) {\n    // Перепутать порядок аргументов на этапе компиляции невозможно!\n    println(\"${lang.raw} / ${article.raw}\")\n}\n```"
+    },
+    {
+      "id": "kotlin-sealed-иерархии-и-enum-классы",
+      "lang_id": "kotlin",
+      "category": "ООП",
+      "title": "Sealed-иерархии и Enum-классы",
+      "slug": "sealed-иерархии-и-enum-классы",
+      "sort_order": 17,
+      "tags": [
+        "sealed",
+        "sealed-interface",
+        "enum",
+        "when",
+        "state"
+      ],
+      "content_md": "# `sealed`-иерархии и `enum class`\n\n## `sealed class` и `sealed interface`\n\nЗапечатанные (`sealed`) классы и интерфейсы ограничивают набор всех возможных наследников рамками текущего модуля/пакета. Благодаря этому компилятор проверяет полноту ветвлений в `when` без `else`.\n\n```kotlin\nsealed interface LoadState<out T> {\n    data object Idle : LoadState<Nothing>\n    data object Loading : LoadState<Nothing>\n    data class Content<T>(val items: List<T>) : LoadState<T>\n    data class Failure(val reason: String, val retryable: Boolean = true) : LoadState<Nothing>\n}\n\nfun renderUi(state: LoadState<String>): String = when (state) {\n    LoadState.Idle -> \"Ожидание\"\n    LoadState.Loading -> \"Загрузка из базы...\"\n    is LoadState.Content -> \"Загружено элементов: ${state.items.size}\"\n    is LoadState.Failure -> \"Ошибка: ${state.reason}\"\n}\n```\n\n## Перечисления (`enum class`)\n\n`enum` в Kotlin может иметь свойства, методы и реализовывать интерфейсы. Начиная с Kotlin 1.9 предпочтительно использовать `.entries` вместо `.values()` (не создаёт новый массив при каждом обращении).\n\n```kotlin\nenum class ThemeMode(val labelRu: String, val isDark: Boolean) {\n    DARK(\"Тёмная\", true),\n    LIGHT(\"Светлая\", false);\n\n    fun toggle(): ThemeMode = if (this == DARK) LIGHT else DARK\n}\n\nfun listThemes() {\n    for (mode in ThemeMode.entries) {\n        println(\"${mode.name}: ${mode.labelRu}\")\n    }\n}\n```"
+    },
+    {
+      "id": "kotlin-object-data-object-companion-object-и-делегирование-by",
+      "lang_id": "kotlin",
+      "category": "ООП",
+      "title": "Object, Data Object, Companion Object и делегирование (by)",
+      "slug": "object-data-object-companion-object-и-делегирование-by",
+      "sort_order": 18,
+      "tags": [
+        "object",
+        "data-object",
+        "companion",
+        "delegation",
+        "by",
+        "lazy",
+        "observable",
+        "map"
+      ],
+      "content_md": "# `object`, `data object`, `companion` и делегирование (`by`)\n\n## Синглтоны: `object`, `data object` и `companion object`\n\nНачиная с Kotlin 1.9 используйте `data object` для синглтонов в `sealed`-иерархиях — компилятор сгенерирует аккуратный `toString()` (просто имя объекта без `@hashCode`) и `equals`/`hashCode`:\n\n```kotlin\nsealed interface Status {\n    data object Loading : Status\n    data object Empty : Status\n}\n\nclass DocParser private constructor(val strict: Boolean) {\n    companion object Factory {\n        fun default(): DocParser = DocParser(strict = false)\n    }\n}\n```\n\n## Делегирование реализации интерфейса (`by`)\n\n```kotlin\ninterface DocsStorage {\n    fun count(): Int\n    fun clear()\n}\n\nclass LoggingStorage(private val inner: DocsStorage) : DocsStorage by inner {\n    override fun clear() {\n        println(\"Очистка хранилища...\")\n        inner.clear()\n    }\n}\n```\n\n## Делегированные свойства (`lazy`, `observable`, `vetoable`, `by map`)\n\n```kotlin\nimport kotlin.properties.Delegates\n\nclass Settings(configMap: Map<String, Any?>) {\n    // 1. Ленивая потокобезопасная инициализация (по умолчанию LazyThreadSafetyMode.SYNCHRONIZED)\n    val heavyIndex: Map<String, Int> by lazy { mapOf(\"kotlin\" to 1) }\n\n    // 2. Наблюдение за изменением\n    var currentLang: String by Delegates.observable(\"kotlin\") { _, old, new ->\n        println(\"$old -> $new\")\n    }\n\n    // 3. Валидация перед записью (если лямбда вернёт false — новое значение отбросится)\n    var fontSize: Int by Delegates.vetoable(16) { _, _, new -> new in 10..32 }\n\n    // 4. Чтение значений прямо из Map по имени свойства!\n    val theme: String by configMap\n}\n```"
+    },
+    {
+      "id": "kotlin-вложенные-nested-внутренние-inner-классы-и-type-aliases",
+      "lang_id": "kotlin",
+      "category": "ООП",
+      "title": "Вложенные (Nested), внутренние (Inner) классы и Type Aliases",
+      "slug": "вложенные-nested-внутренние-inner-классы-и-type-aliases",
+      "sort_order": 19,
+      "tags": [
+        "nested",
+        "inner",
+        "anonymous",
+        "typealias"
+      ],
+      "content_md": "# Вложенные, внутренние классы и `typealias`\n\n## Вложенные (`Nested`) vs Внутренние (`inner`) классы\n\nПо умолчанию класс внутри другого класса в Kotlin является **статическим вложенным** (как `static class` в Java) и **не хранит** скрытой ссылки на внешний объект.\n\nЧтобы получить доступ к членам внешнего класса (и защититься от случайных утечек памяти в Android избегать `inner` без необходимости), добавьте модификатор `inner`:\n\n```kotlin\nclass Outer {\n    private val secret = 42\n\n    // Статический вложенный класс — не видит secret и не держит ссылку на Outer\n    class Nested {\n        fun foo() = \"Вложенный класс\"\n    }\n\n    // Внутренний класс — держит ссылку на экземпляр Outer\n    inner class Inner {\n        fun foo() = \"Секрет внешнего класса: $secret\"\n    }\n}\n\nfun demo() {\n    val n = Outer.Nested().foo()       // создаётся без экземпляра Outer\n    val i = Outer().Inner().foo()      // требует экземпляр Outer\n}\n```\n\n## Анонимные внутренние классы (`object : ...`)\n\n```kotlin\ninterface ClickCallback {\n    fun onClick()\n}\n\nfun register(cb: ClickCallback) = cb.onClick()\n\nval run = register(object : ClickCallback {\n    override fun onClick() = println(\"Нажатие!\")\n})\n```\n\n## Псевдонимы типов (`typealias`)\n\n`typealias` задаёт альтернативное имя существующему типу, не создавая новый класс в рантайме (в отличие от `value class`):\n\n```kotlin\ntypealias ArticleIndex = Map<String, List<String>>\ntypealias ClickHandler = (articleId: String, isLongPress: Boolean) -> Unit\n\nclass Library {\n    private val index: ArticleIndex = emptyMap()\n    fun onSelect(handler: ClickHandler) {\n        handler(\"kotlin-1\", false)\n    }\n}\n```"
+    },
+    {
+      "id": "kotlin-обобщения-generics-out-in-и-where",
+      "lang_id": "kotlin",
+      "category": "Коллекции и Generics",
+      "title": "Обобщения (Generics), out / in и where",
+      "slug": "обобщения-generics-out-in-и-where",
+      "sort_order": 20,
+      "tags": [
+        "generics",
+        "variance",
+        "out",
+        "in",
+        "star-projection",
+        "where"
+      ],
+      "content_md": "# Обобщения (Generics): `out`, `in` и `where`\n\nGenerics позволяют писать универсальные классы и функции с проверкой типов на этапе компиляции.\n\n## Ограничения типов (`:` и `where`)\n\n```kotlin\nfun <T : Comparable<T>> maxOfTwo(a: T, b: T): T = if (a >= b) a else b\n\n// Несколько ограничений через where\nfun <T> serializeIfValid(item: T): String where T : CharSequence, T : Comparable<T> {\n    return item.toString()\n}\n```\n\n## Вариантность: `out` (ковариантность) и `in` (контравариантность)\n\nУдобное мнемоническое правило: **Producer = `out`**, **Consumer = `in`**.\n\n- `out T` — тип `T` только **возвращается** (читается). Поэтому `Source<String>` является подтипом `Source<Any>`.\n- `in T` — тип `T` только **принимается** в параметры. Поэтому `Sink<Any>` является подтипом `Sink<String>`.\n\n```kotlin\ninterface Producer<out T> {\n    fun get(): T\n}\n\ninterface Consumer<in T> {\n    fun accept(item: T)\n}\n\nfun demoVariance(strProducer: Producer<String>, anyConsumer: Consumer<Any>) {\n    val anyProducer: Producer<Any> = strProducer     // безопасно благодаря out\n    val strConsumer: Consumer<String> = anyConsumer  // безопасно благодаря in\n    strConsumer.accept(anyProducer.get().toString())\n}\n```\n\n## Звёздная проекция (`*`)\n\nИспользуется, когда конкретный тип параметра не важен (аналог `List<?>` в Java):\n\n```kotlin\nfun printSize(items: List<*>) {\n    println(\"Элементов: ${items.size}\")\n}\n```"
+    },
+    {
+      "id": "kotlin-коллекции-list-set-map-и-операции-над-ними",
+      "lang_id": "kotlin",
+      "category": "Коллекции и Generics",
+      "title": "Коллекции (List, Set, Map) и операции над ними",
+      "slug": "коллекции-list-set-map-и-операции-над-ними",
+      "sort_order": 21,
+      "tags": [
+        "List",
+        "Set",
+        "Map",
+        "filter",
+        "map",
+        "groupBy",
+        "associateBy"
+      ],
+      "content_md": "# Коллекции (`List`, `Set`, `Map`) и операции над ними\n\nВ Kotlin коллекции разделены на **неизменяемые для чтения** (`List`, `Set`, `Map`) и **изменяемые** (`MutableList`, `MutableSet`, `MutableMap`).\n\n## Создание и базовые операции\n\n```kotlin\nval readOnly = listOf(\"Основы\", \"ООП\", \"Корутины\")\nval mutable = mutableListOf(\"Python\", \"SQL\")\nmutable += \"Kotlin\"\n\nval tags = setOf(\"kotlin\", \"android\", \"kotlin\") // уникальные: [\"kotlin\", \"android\"]\nval versions = mapOf(\"kotlin\" to \"2.1\", \"python\" to \"3.12\")\n```\n\n## Трансформация, фильтрация и группировка\n\n```kotlin\ndata class Doc(val id: String, val category: String, val minutes: Int, val learned: Boolean)\n\nval docs = listOf(\n    Doc(\"1\", \"Основы\", 5, true),\n    Doc(\"2\", \"ООП\", 10, false),\n    Doc(\"3\", \"Async\", 18, false)\n)\n\n// Фильтрация и преобразование\nval unlearnedTitles = docs\n    .filter { !it.learned }\n    .sortedByDescending { it.minutes }\n    .map { it.id }\n\n// Группировка в Map<String, List<Doc>>\nval byCategory = docs.groupBy { it.category }\n\n// Быстрый индекс по ключу (Map<String, Doc>)\nval byId = docs.associateBy { it.id }\n\n// Разделение на два списка по условию\nval (done, todo) = docs.partition { it.learned }\n\n// Агрегация\nval totalMinutes = docs.sumOf { it.minutes }\nval hasLongArticle = docs.any { it.minutes > 15 }\n```\n\n## Безопасная работа с `Map` и `buildList` / `buildMap`\n\n```kotlin\nval config = buildMap<String, String> {\n    put(\"theme\", \"dark\")\n    put(\"lang\", \"kotlin\")\n}\n\nval lang = config.getOrDefault(\"lang\", \"python\")\n```"
+    },
+    {
+      "id": "kotlin-последовательности-sequence-vs-iterable",
+      "lang_id": "kotlin",
+      "category": "Коллекции и Generics",
+      "title": "Последовательности (Sequence) vs Iterable",
+      "slug": "последовательности-sequence-vs-iterable",
+      "sort_order": 22,
+      "tags": [
+        "Sequence",
+        "asSequence",
+        "Iterable",
+        "lazy",
+        "generateSequence"
+      ],
+      "content_md": "# Последовательности (`Sequence`) vs `Iterable`\n\nОбычные методы коллекций (`Iterable`) работают **энергично (eagerly)**: каждый шаг (`filter`, `map`) проходит всю коллекцию и создаёт новый промежуточный список.\n\n`Sequence<T>` работает **лениво (lazily)**: каждый элемент проходит всю цепочку преобразований по очереди, и вычисления останавливаются сразу, как только терминальная операция (`first`, `take`, `toList`) получила нужное.\n\n## Сравнение порядка выполнения\n\n```kotlin\nval words = listOf(\"Основы\", \"ООП\", \"Корутины\", \"Compose\", \"Room\")\n\n// Sequence: проверит \"Основы\" (нет), \"ООП\" (нет), \"Корутины\" -> map -> take(1) и СТОП!\nval firstLong = words.asSequence()\n    .filter {\n        println(\"filter: $it\")\n        it.length > 5\n    }\n    .map {\n        println(\"map: $it\")\n        it.uppercase()\n    }\n    .take(2)\n    .toList()\n```\n\n## Бесконечные последовательности (`generateSequence` и `sequence { yield(...) }`)\n\n```kotlin\nval powersOfTwo = generateSequence(1) { it * 2 }\n    .takeWhile { it < 1000 }\n    .toList() // [1, 2, 4, 8, 16, 32, 64, 128, 256, 512]\n\nval fibonacci = sequence {\n    var pair = 0 to 1\n    while (true) {\n        yield(pair.first)\n        pair = pair.second to (pair.first + pair.second)\n    }\n}\nval firstTenFib = fibonacci.take(10).toList()\n```\n\n> Правило: для коротких списков и 1–2 операций обычные коллекции быстрее (у `Sequence` есть накладные расходы на итераторы). Используйте `Sequence` для больших наборов данных или цепочек из 3+ шагов."
+    },
+    {
+      "id": "kotlin-scope-функции-let-run-with-apply-also",
+      "lang_id": "kotlin",
+      "category": "Коллекции и Generics",
+      "title": "Scope-функции (let, run, with, apply, also)",
+      "slug": "scope-функции-let-run-with-apply-also",
+      "sort_order": 23,
+      "tags": [
+        "let",
+        "run",
+        "with",
+        "apply",
+        "also",
+        "takeIf",
+        "takeUnless"
+      ],
+      "content_md": "# Scope-функции: `let`, `run`, `with`, `apply`, `also`\n\nScope-функции создают временную область видимости вокруг объекта и делают код компактнее. Они различаются двумя параметрами: как обращаться к объекту (`this` или `it`) и что возвращается (сам объект или результат лямбды).\n\n## Сводная таблица\n\n| Функция | Контекст | Возвращает | Когда применять |\n| --- | --- | --- | --- |\n| `let` | `it` | Результат лямбды | Null-проверка (`x?.let { ... }`) и преобразование значения |\n| `apply` | `this` | **Сам объект** | Конфигурация объекта при создании (Builder-стиль) |\n| `also` | `it` | **Сам объект** | Побочные действия: логирование, валидация в цепочке |\n| `run` | `this` | Результат лямбды | Настройка объекта + вычисление результата |\n| `with` | `this` | Результат лямбды | Группировка вызовов на существующем non-null объекте |\n\n## Практические примеры\n\n```kotlin\ndata class RequestConfig(var url: String = \"\", var timeoutMs: Long = 3000)\n\nfun buildConfig(rawUrl: String?): RequestConfig? {\n    return rawUrl?.trim()\n        ?.takeIf { it.startsWith(\"https://\") }\n        ?.let { safeUrl ->\n            RequestConfig().apply {\n                url = safeUrl\n                timeoutMs = 5000\n            }\n        }\n        ?.also { cfg ->\n            println(\"Создана конфигурация для ${cfg.url}\")\n        }\n}\n```\n\n## `takeIf` и `takeUnless`\n\n- `x.takeIf { условие }` возвращает `x`, если условие истинно, иначе `null`.\n- `x.takeUnless { условие }` возвращает `x`, если условие ложно, иначе `null`."
+    },
+    {
+      "id": "kotlin-основы-корутин-suspend-launch-и-async",
+      "lang_id": "kotlin",
+      "category": "Корутины и Flow",
+      "title": "Основы корутин: suspend, launch и async",
+      "slug": "основы-корутин-suspend-launch-и-async",
+      "sort_order": 24,
+      "tags": [
+        "coroutines",
+        "suspend",
+        "launch",
+        "async",
+        "await",
+        "coroutineScope"
+      ],
+      "content_md": "# Основы корутин: `suspend`, `launch` и `async`\n\nКорутины (`kotlinx.coroutines`) — лёгковесные приостанавливаемые вычисления. В одном потоке могут работать тысячи корутин без блокировки UI или потоков ОС.\n\n## `suspend`-функции\n\nМодификатор `suspend` означает, что функция может приостановить выполнение (например, на сетевом запросе или чтении SQLite), освободив поток, а затем возобновиться с той же точки.\n\n```kotlin\nimport kotlinx.coroutines.*\n\nsuspend fun fetchArticleTitle(id: String): String {\n    delay(100) // неблокирующая пауза\n    return \"Статья $id\"\n}\n```\n\n## `launch` vs `async`\n\n- **`launch`** — запускает корутину «fire-and-forget», возвращает `Job` (для управления и ожидания завершения через `join()`).\n- **`async`** — запускает корутину, которая возвращает результат `Deferred<T>`, получаемый через `.await()`.\n\n```kotlin\nsuspend fun loadScreenData(): Pair<String, Int> = coroutineScope {\n    // Обе задачи выполняются параллельно!\n    val titleDeferred = async { fetchArticleTitle(\"kt-1\") }\n    val countDeferred = async {\n        delay(120)\n        28\n    }\n\n    titleDeferred.await() to countDeferred.await()\n}\n```\n\n## Почему важен `coroutineScope`\n\n`coroutineScope { ... }` реализует **структурированную конкурентность**:\n1. Не завершится, пока не закончатся все дочерние корутины внутри блока.\n2. Если одна дочерняя корутина упадёт с исключением, остальные дочерние корутины автоматически отменяются.\n\n> `runBlocking` блокирует текущий поток и применяется только в функции `main()` или в тестах — никогда не вызывайте его на Main-потоке Android."
+    },
+    {
+      "id": "kotlin-coroutinescope-job-supervisorjob-и-dispatchers",
+      "lang_id": "kotlin",
+      "category": "Корутины и Flow",
+      "title": "CoroutineScope, Job, SupervisorJob и Dispatchers",
+      "slug": "coroutinescope-job-supervisorjob-и-dispatchers",
+      "sort_order": 25,
+      "tags": [
+        "CoroutineScope",
+        "Job",
+        "SupervisorJob",
+        "Dispatchers",
+        "withContext"
+      ],
+      "content_md": "# `CoroutineScope`, `Job`, `SupervisorJob` и `Dispatchers`\n\nКаждая корутина выполняется в своём `CoroutineContext`, который включает `Job`, `CoroutineDispatcher` и опционально `CoroutineName` / `CoroutineExceptionHandler`.\n\n## Диспетчеры (`Dispatchers`)\n\n| Диспетчер | Назначение |\n| --- | --- |\n| `Dispatchers.Main` | UI-поток (Android Main Thread, обновление Compose/Views) |\n| `Dispatchers.IO` | Блокирующий ввод-вывод: файлы, SQLite, сеть (пул потоков) |\n| `Dispatchers.Default` | Интенсивные вычисления: сортировка, парсинг больших JSON, криптография |\n| `Dispatchers.Unconfined` | Не привязан к конкретному потоку (в продакшне почти не используется) |\n\n## Переключение контекста через `withContext`\n\n```kotlin\nclass DocsRepository {\n    suspend fun readFromDisk(path: String): String = withContext(Dispatchers.IO) {\n        // выполняется в IO-пуле, а результат вернётся в вызывающий контекст (например, Main)\n        \"Содержимое $path\"\n    }\n}\n```\n\n## `Job` vs `SupervisorJob`\n\n- В обычном `Job` ошибка в одном ребёнке отменяет родителя и всех «братьев».\n- В **`SupervisorJob`** (и `supervisorScope`) ошибка в одной дочерней корутине **не отменяет** остальные дочерние корутины. Именно `SupervisorJob` используют в `viewModelScope` в Android!\n\n```kotlin\nval appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)\n\nfun syncWidgets() {\n    appScope.launch {\n        // Если эта корутина упадёт, вторая продолжит работать\n    }\n    appScope.launch {\n        // Независимая задача\n    }\n}\n```"
+    },
+    {
+      "id": "kotlin-отмена-корутин-и-обработка-исключений",
+      "lang_id": "kotlin",
+      "category": "Корутины и Flow",
+      "title": "Отмена корутин и обработка исключений",
+      "slug": "отмена-корутин-и-обработка-исключений",
+      "sort_order": 26,
+      "tags": [
+        "cancellation",
+        "CancellationException",
+        "withTimeout",
+        "CoroutineExceptionHandler"
+      ],
+      "content_md": "# Отмена корутин и обработка исключений\n\nОтмена корутины в Kotlin — **кооперативная**: корутина должна проверять флаг активности или вызывать стандартные `suspend`-функции (`delay`, `yield`, `ensureActive()`).\n\n## Корректная поддержка отмены\n\n```kotlin\nsuspend fun heavyLoop() = withContext(Dispatchers.Default) {\n    for (i in 1..10_000) {\n        ensureActive() // выбросит CancellationException, если Job отменён\n        // полезная работа\n    }\n}\n```\n\n## Критическая ошибка с `catch (e: Exception)`\n\nЕсли перехватить общее `Exception` внутри `suspend`-функции, можно случайно «проглотить» `CancellationException` и сломать отмену корутин!\n\n```kotlin\nsuspend fun safeFetch(): Result<String> = try {\n    delay(100)\n    Result.success(\"OK\")\n} catch (e: CancellationException) {\n    throw e // ОБЯЗАТЕЛЬНО пробрасывать CancellationException дальше!\n} catch (e: Exception) {\n    Result.failure(e)\n}\n```\n\n## Таймауты (`withTimeout` и `withTimeoutOrNull`)\n\n```kotlin\nval result: String? = withTimeoutOrNull(1_500L) {\n    delay(2_000L)\n    \"Успешно\"\n} // вернёт null по истечении 1.5 сек без исключения\n```\n\n## `NonCancellable` для очистки ресурсов в `finally`\n\nЕсли нужно выполнить `suspend`-очистку в блоке `finally` уже отменяемой корутины:\n\n```kotlin\ntry {\n    // работа корутины\n} finally {\n    withContext(NonCancellable) {\n        delay(50) // гарантированно выполнится даже при отмене\n    }\n}\n```"
+    },
+    {
+      "id": "kotlin-flow-stateflow-sharedflow-и-channel",
+      "lang_id": "kotlin",
+      "category": "Корутины и Flow",
+      "title": "Flow, StateFlow, SharedFlow и Channel",
+      "slug": "flow-stateflow-sharedflow-и-channel",
+      "sort_order": 27,
+      "tags": [
+        "Flow",
+        "StateFlow",
+        "SharedFlow",
+        "Channel",
+        "debounce",
+        "flatMapLatest"
+      ],
+      "content_md": "# `Flow`, `StateFlow`, `SharedFlow` и `Channel`\n\n`Flow<T>` — асинхронный реактивный поток, последовательно испускающий значения.\n\n## Холодный `Flow` vs Горячие `StateFlow` / `SharedFlow`\n\n| Тип | Поведение | Типичная роль |\n| --- | --- | --- |\n| `Flow<T>` | **Холодный:** запускается заново для каждого `collect` | Чтение из БД, сетевые потоки, поиск |\n| `StateFlow<T>` | **Горячий:** всегда хранит текущее `value` и отдаёт его новым подписчикам | UI-состояние экрана в `ViewModel` |\n| `SharedFlow<T>` | **Горячий:** рассылает события всем активным подписчикам (без обязательного начального значения) | Одноразовые события (Toast, навигация) |\n\n## Операторы `Flow` (пример живого поиска)\n\n```kotlin\nimport kotlinx.coroutines.Dispatchers\nimport kotlinx.coroutines.flow.*\n\nfun buildSearchStream(\n    queries: Flow<String>,\n    searchDb: suspend (String) -> List<String>\n): Flow<List<String>> = queries\n    .debounce(250)                 // ждём паузу ввода 250 мс\n    .map { it.trim() }\n    .distinctUntilChanged()        // не повторять одинаковый запрос\n    .flatMapLatest { q ->          // отменить предыдущий поиск при новом вводе\n        flow { emit(if (q.isEmpty()) emptyList() else searchDb(q)) }\n    }\n    .catch { emit(emptyList()) }\n    .flowOn(Dispatchers.IO)        // всё выше выполняется на IO\n```\n\n## Каналы (`Channel`) для одноразовых событий\n\nВ отличие от `SharedFlow`, `Channel` гарантирует доставку события ровно одному получателю и буферизует их, если экран временно пересоздаётся:\n\n```kotlin\nsealed interface UiEvent {\n    data class ShowMessage(val text: String) : UiEvent\n}\n\nval events = Channel<UiEvent>(Channel.BUFFERED)\n// Отправка: events.send(UiEvent.ShowMessage(\"Сохранено\"))\n// Чтение в UI: events.receiveAsFlow().collect { ... }\n```"
+    },
+    {
+      "id": "kotlin-android-architecture-viewmodel-stateflow-и-lifecycle",
+      "lang_id": "kotlin",
+      "category": "Kotlin для Android",
+      "title": "Android Architecture: ViewModel, StateFlow и Lifecycle",
+      "slug": "android-architecture-viewmodel-stateflow-и-lifecycle",
+      "sort_order": 28,
+      "tags": [
+        "android",
+        "ViewModel",
+        "StateFlow",
+        "viewModelScope",
+        "repeatOnLifecycle"
+      ],
+      "content_md": "# Android Architecture: `ViewModel`, `StateFlow` и Lifecycle\n\nВ современной Android-архитектуре UI наблюдает за неизменяемым `StateFlow` из `ViewModel` с учётом жизненного цикла (`Lifecycle`).\n\n## Паттерн UDF (Unidirectional Data Flow) в `ViewModel`\n\n```kotlin\nimport androidx.lifecycle.ViewModel\nimport androidx.lifecycle.viewModelScope\nimport kotlinx.coroutines.flow.*\nimport kotlinx.coroutines.launch\n\ndata class DocsUiState(\n    val query: String = \"\",\n    val articles: List<String> = emptyList(),\n    val isLoading: Boolean = false\n)\n\nclass DocsViewModel : ViewModel() {\n    private val _uiState = MutableStateFlow(DocsUiState(isLoading = true))\n    val uiState: StateFlow<DocsUiState> = _uiState.asStateFlow()\n\n    init {\n        loadArticles()\n    }\n\n    fun onQueryChange(newQuery: String) {\n        _uiState.update { it.copy(query = newQuery) }\n    }\n\n    private fun loadArticles() {\n        viewModelScope.launch {\n            // viewModelScope автоматически отменится при onCleared()\n            val items = listOf(\"Основы\", \"Корутины\", \"Compose\")\n            _uiState.update { it.copy(articles = items, isLoading = false) }\n        }\n    }\n}\n```\n\n## Превращение холодного `Flow` в `StateFlow` (`stateIn`)\n\n```kotlin\nval filteredState: StateFlow<List<String>> = repo.observeDocs()\n    .stateIn(\n        scope = viewModelScope,\n        started = SharingStarted.WhileSubscribed(stopTimeoutMillis = 5_000),\n        initialValue = emptyList()\n    )\n```\n\n> `WhileSubscribed(5_000)` останавливает сбор данных из БД/сети через 5 секунд после сворачивания приложения, но не перезапускает поток при мгновенном повороте экрана.\n\n## Безопасная подписка в `Activity` / `Fragment`\n\n```kotlin\nlifecycleScope.launch {\n    repeatOnLifecycle(Lifecycle.State.STARTED) {\n        viewModel.uiState.collect { state ->\n            // Обновление UI только когда экран видим (STARTED)\n        }\n    }\n}\n```"
+    },
+    {
+      "id": "kotlin-jetpack-compose-state-remember-и-side-effects",
+      "lang_id": "kotlin",
+      "category": "Kotlin для Android",
+      "title": "Jetpack Compose: State, remember и Side Effects",
+      "slug": "jetpack-compose-state-remember-и-side-effects",
+      "sort_order": 29,
+      "tags": [
+        "android",
+        "compose",
+        "Composable",
+        "remember",
+        "LaunchedEffect",
+        "LazyColumn"
+      ],
+      "content_md": "# Jetpack Compose: `State`, `remember` и Side Effects\n\n**Jetpack Compose** — декларативный UI-фреймворк на Kotlin. UI является функцией состояния: при изменении `State` Compose перерисовывает (рекомпозирует) только нужные компоненты.\n\n## Базовый `@Composable`, `remember` и State Hoisting\n\n```kotlin\nimport androidx.compose.foundation.layout.*\nimport androidx.compose.foundation.lazy.LazyColumn\nimport androidx.compose.foundation.lazy.items\nimport androidx.compose.material3.*\nimport androidx.compose.runtime.*\nimport androidx.compose.ui.Modifier\nimport androidx.compose.ui.unit.dp\n\n@Composable\nfun DocsListScreen(\n    articles: List<String>,\n    onArticleClick: (String) -> Unit\n) {\n    var search by remember { mutableStateOf(\"\") }\n\n    Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {\n        OutlinedTextField(\n            value = search,\n            onValueChange = { search = it },\n            label = { Text(\"Поиск по Kotlin\") },\n            modifier = Modifier.fillMaxWidth()\n        )\n\n        Spacer(modifier = Modifier.height(12.dp))\n\n        val filtered = remember(articles, search) {\n            articles.filter { it.contains(search, ignoreCase = true) }\n        }\n\n        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {\n            items(items = filtered, key = { it }) { title ->\n                Card(onClick = { onArticleClick(title) }) {\n                    Text(\n                        text = title,\n                        modifier = Modifier.fillMaxWidth().padding(16.dp)\n                    )\n                }\n            }\n        }\n    }\n}\n```\n\n## Подписка на `StateFlow` и Side Effects\n\n```kotlin\n@Composable\nfun DocsRoute(viewModel: DocsViewModel) {\n    val state by viewModel.uiState.collectAsStateWithLifecycle()\n\n    // Запустится при первом появлении и при изменении state.query\n    LaunchedEffect(state.query) {\n        // например, аналитика или прокрутка списка вверх\n    }\n\n    DocsListScreen(\n        articles = state.articles,\n        onArticleClick = { /* навигация */ }\n    )\n}\n```\n\n> В Compose всегда используйте `collectAsStateWithLifecycle()` вместо обычного `collectAsState()`, чтобы автоматически приостанавливать сбор потока в фоне."
+    },
+    {
+      "id": "kotlin-room-sqlite-и-kotlinx-serialization-в-android",
+      "lang_id": "kotlin",
+      "category": "Kotlin для Android",
+      "title": "Room (SQLite) и kotlinx.serialization в Android",
+      "slug": "room-sqlite-и-kotlinx-serialization-в-android",
+      "sort_order": 30,
+      "tags": [
+        "android",
+        "room",
+        "sqlite",
+        "kotlinx-serialization",
+        "dao",
+        "json"
+      ],
+      "content_md": "# Room (SQLite) и `kotlinx.serialization` в Android\n\n## Локальная БД с Room + Coroutines + `Flow`\n\nRoom генерирует типобезопасный SQL-код на этапе компиляции (через KSP).\n\n```kotlin\nimport androidx.room.*\nimport kotlinx.coroutines.flow.Flow\n\n@Entity(tableName = \"articles\")\ndata class ArticleEntity(\n    @PrimaryKey val id: String,\n    val title: String,\n    val contentMd: String,\n    val isLearned: Boolean = false\n)\n\n@Dao\ninterface ArticleDao {\n    @Query(\"SELECT * FROM articles ORDER BY title ASC\")\n    fun observeAll(): Flow<List<ArticleEntity>>\n\n    @Upsert\n    suspend fun upsertAll(items: List<ArticleEntity>)\n\n    @Query(\"UPDATE articles SET isLearned = :learned WHERE id = :id\")\n    suspend fun setLearned(id: String, learned: Boolean)\n}\n```\n\n## Типобезопасный JSON с `kotlinx.serialization`\n\nНе использует медленную рефлексию в рантайме — сериализаторы генерируются компилятором Kotlin:\n\n```kotlin\nimport kotlinx.serialization.*\nimport kotlinx.serialization.json.Json\n\n@Serializable\ndata class DocPackageDto(\n    val id: String,\n    val title: String,\n    @SerialName(\"sort_order\") val sortOrder: Int = 0,\n    val tags: List<String> = emptyList()\n)\n\nval jsonConfig = Json {\n    ignoreUnknownKeys = true\n    prettyPrint = true\n}\n\nfun parsePackage(raw: String): DocPackageDto =\n    jsonConfig.decodeFromString<DocPackageDto>(raw)\n```"
+    },
+    {
+      "id": "kotlin-gradle-kotlin-dsl-libs-versions-toml-parcelize-и-workmanager",
+      "lang_id": "kotlin",
+      "category": "Kotlin для Android",
+      "title": "Gradle Kotlin DSL, libs.versions.toml, Parcelize и WorkManager",
+      "slug": "gradle-kotlin-dsl-libs-versions-toml-parcelize-и-workmanager",
+      "sort_order": 31,
+      "tags": [
+        "android",
+        "gradle",
+        "kotlin-dsl",
+        "toml",
+        "parcelize",
+        "workmanager"
+      ],
+      "content_md": "# Gradle Kotlin DSL, `libs.versions.toml`, `@Parcelize` и `WorkManager`\n\n## Version Catalog (`gradle/libs.versions.toml`)\n\n```toml\n[versions]\nkotlin = \"2.1.0\"\ncoroutines = \"1.10.1\"\nserialization = \"1.8.0\"\n\n[libraries]\nkotlinx-coroutines-android = { group = \"org.jetbrains.kotlinx\", name = \"kotlinx-coroutines-android\", version.ref = \"coroutines\" }\nkotlinx-serialization-json = { group = \"org.jetbrains.kotlinx\", name = \"kotlinx-serialization-json\", version.ref = \"serialization\" }\n\n[plugins]\nkotlin-android = { id = \"org.jetbrains.kotlin.android\", version.ref = \"kotlin\" }\nkotlin-parcelize = { id = \"org.jetbrains.kotlin.plugin.parcelize\", version.ref = \"kotlin\" }\nkotlin-serialization = { id = \"org.jetbrains.kotlin.plugin.serialization\", version.ref = \"kotlin\" }\n```\n\n## Модуль приложения (`app/build.gradle.kts`)\n\n```kotlin\nplugins {\n    alias(libs.plugins.kotlin.android)\n    alias(libs.plugins.kotlin.parcelize)\n    alias(libs.plugins.kotlin.serialization)\n}\n\nandroid {\n    compileSdk = 35\n    defaultConfig {\n        minSdk = 24\n        targetSdk = 35\n    }\n    compileOptions {\n        sourceCompatibility = JavaVersion.VERSION_17\n        targetCompatibility = JavaVersion.VERSION_17\n    }\n}\n\nkotlin {\n    jvmToolchain(17)\n}\n\ndependencies {\n    implementation(libs.kotlinx.coroutines.android)\n    implementation(libs.kotlinx.serialization.json)\n}\n```\n\n## `@Parcelize` для передачи моделей между экранами\n\n```kotlin\nimport android.os.Parcelable\nimport kotlinx.parcelize.Parcelize\n\n@Parcelize\ndata class ArticleArgs(\n    val langId: String,\n    val articleId: String\n) : Parcelable\n```\n\n## Фоновые задачи с `CoroutineWorker` (`WorkManager`)\n\nДля гарантированного выполнения в фоне (даже после перезапуска приложения):\n\n```kotlin\nclass SyncDocsWorker(\n    context: android.content.Context,\n    params: androidx.work.WorkerParameters\n) : androidx.work.CoroutineWorker(context, params) {\n\n    override suspend fun doWork(): Result {\n        return try {\n            // обновление локального индекса\n            Result.success()\n        } catch (e: Exception) {\n            Result.retry()\n        }\n    }\n}\n```"
+    },
+    {
+      "id": "kotlin-исключения-use-autocloseable-и-result-runcatching",
+      "lang_id": "kotlin",
+      "category": "Интероперабельность и Stdlib",
+      "title": "Исключения, use (AutoCloseable) и Result / runCatching",
+      "slug": "исключения-use-autocloseable-и-result-runcatching",
+      "sort_order": 32,
+      "tags": [
+        "exceptions",
+        "try-catch",
+        "use",
+        "Result",
+        "runCatching",
+        "require",
+        "check"
+      ],
+      "content_md": "# Исключения, `use` и `Result` / `runCatching`\n\nВ Kotlin **нет checked exceptions** (обязательных `throws` в сигнатуре метода, как в Java).\n\n## `try / catch` как выражение и автоматическое закрытие ресурсов (`use`)\n\n```kotlin\nimport java.io.File\n\nfun readFirstLine(file: File): String? {\n    if (!file.exists()) return null\n    // use гарантированно закроет reader даже при исключении (аналог try-with-resources)\n    return file.bufferedReader().use { reader ->\n        reader.readLine()\n    }\n}\n```\n\n## Предусловия: `require`, `check`, `error`\n\n| Функция | Что бросает | Когда применять |\n| --- | --- | --- |\n| `require(cond) { msg }` | `IllegalArgumentException` | Проверка аргументов функции |\n| `requireNotNull(val) { msg }` | `IllegalArgumentException` | Аргумент не должен быть `null` |\n| `check(cond) { msg }` | `IllegalStateException` | Проверка состояния объекта |\n| `error(msg)` | `IllegalStateException` | Недостижимая ветка или критическое состояние |\n\n## Функциональная обработка ошибок (`Result` и `runCatching`)\n\n```kotlin\nfun parsePort(raw: String): Result<Int> = runCatching {\n    val port = raw.trim().toInt()\n    require(port in 1..65535) { \"Порт вне диапазона: $port\" }\n    port\n}\n\nfun demoResult() {\n    val port = parsePort(\"8080\")\n        .onSuccess { println(\"Порт валиден: $it\") }\n        .onFailure { println(\"Ошибка: ${it.message}\") }\n        .getOrDefault(80)\n    println(port)\n}\n```\n\n> Предупреждение: в корутинах не оборачивайте `suspend`-вызовы в обычный `runCatching`, не перебрасывая `CancellationException` — это может перехватить отмену корутины."
+    },
+    {
+      "id": "kotlin-аннотации-и-рефлексия-annotations-reflection",
+      "lang_id": "kotlin",
+      "category": "Интероперабельность и Stdlib",
+      "title": "Аннотации и рефлексия (Annotations & Reflection)",
+      "slug": "аннотации-и-рефлексия-annotations-reflection",
+      "sort_order": 33,
+      "tags": [
+        "annotation",
+        "reflection",
+        "KClass",
+        "Target",
+        "Retention",
+        "use-site"
+      ],
+      "content_md": "# Аннотации и рефлексия\n\n## Объявление и мета-аннотации\n\nАннотации прикрепляют метаданные к коду. Для настройки поведения аннотации используются мета-аннотации:\n\n- `@Target` — к каким элементам можно применять (`CLASS`, `FUNCTION`, `PROPERTY`, `VALUE_PARAMETER` и т.д.).\n- `@Retention` — где сохраняется (`SOURCE` — только в исходнике, `BINARY` — в `.class`/dex, `RUNTIME` — доступна через рефлексию; по умолчанию `RUNTIME`).\n- `@Repeatable` — разрешает применять одну аннотацию многократно к одному элементу.\n- `@MustBeDocumented` — включает аннотацию в сгенерированную документацию (Dokka).\n\n```kotlin\n@Target(AnnotationTarget.CLASS, AnnotationTarget.FUNCTION)\n@Retention(AnnotationRetention.RUNTIME)\nannotation class DocRoute(val path: String, val deprecatedIn: String = \"\")\n\n@DocRoute(path = \"/kotlin/basics\")\nclass BasicsScreen\n```\n\n## Use-site targets (для свойств в конструкторе)\n\nОдно свойство Kotlin в конструкторе генерирует на JVM сразу несколько элементов: поле, геттер, сеттер и параметр конструктора. Чтобы точно указать, куда повесить аннотацию (например, для Room, Dagger/Hilt или Jackson):\n\n```kotlin\nclass UserForm(\n    @field:Deprecated(\"Используйте displayName\") val name: String,\n    @get:JvmName(\"getUserAge\") val age: Int\n)\n```\n\nДоступные цели: `file`, `property`, `field`, `get`, `set`, `receiver`, `param`, `setparam`, `delegate`.\n\n## Основы рефлексии (`kotlin-reflect`)\n\n```kotlin\nimport kotlin.reflect.KClass\n\nfun inspectClass(cls: KClass<*>) {\n    println(\"Имя: ${cls.simpleName}, data=${cls.isData}, sealed=${cls.isSealed}\")\n}\n\n// Ссылки на класс, функцию и свойство:\nval kClass = BasicsScreen::class\nval routeAnnotation = kClass.annotations.filterIsInstance<DocRoute>().firstOrNull()\n```\n\n> На Android избегайте тяжёлого `kotlin-reflect` в горячем коде — предпочитайте кодогенерацию на этапе компиляции (KSP, `kotlinx.serialization`, Room)."
+    },
+    {
+      "id": "kotlin-opt-in-api-requiresoptin-и-совместимость-с-java",
+      "lang_id": "kotlin",
+      "category": "Интероперабельность и Stdlib",
+      "title": "Opt-in API (@RequiresOptIn) и совместимость с Java",
+      "slug": "opt-in-api-requiresoptin-и-совместимость-с-java",
+      "sort_order": 34,
+      "tags": [
+        "RequiresOptIn",
+        "OptIn",
+        "SubclassOptInRequired",
+        "JvmStatic",
+        "JvmOverloads",
+        "platform-types"
+      ],
+      "content_md": "# Opt-in API и совместимость с Java\n\n## Механизм Opt-in (`@RequiresOptIn` и `@OptIn`)\n\nБиблиотеки (например, `kotlinx.coroutines` или Jetpack Compose) используют `@RequiresOptIn` для пометки экспериментальных или хрупких API:\n\n```kotlin\n@RequiresOptIn(\n    message = \"Экспериментальный API индексации, может измениться.\",\n    level = RequiresOptIn.Level.ERROR\n)\n@Retention(AnnotationRetention.BINARY)\n@Target(AnnotationTarget.CLASS, AnnotationTarget.FUNCTION)\nannotation class ExperimentalSearchApi\n\n@ExperimentalSearchApi\nfun rebuildFuzzyIndex() { /* ... */ }\n\n// 1. Локальное согласие на использование:\n@OptIn(ExperimentalSearchApi::class)\nfun initSearch() {\n    rebuildFuzzyIndex()\n}\n```\n\nНачиная с **Kotlin 2.1**, можно требовать opt-in только при **наследовании/реализации** публичного класса или интерфейса через `@SubclassOptInRequired(...)` (вызов методов остаётся без предупреждений).\n\n## Совместимость Kotlin ↔ Java\n\n### Аннотации для удобного вызова Kotlin-кода из Java\n\n| Аннотация | Зачем нужна в Java |\n| --- | --- |\n| `@JvmStatic` | Делает метод в `object`/`companion object` настоящим `static` методом в Java |\n| `@JvmOverloads` | Генерирует перегрузки методов в Java для параметров со значениями по умолчанию |\n| `@JvmField` | Открывает свойство как обычное поле Java без геттера/сеттера |\n| `@JvmName(\"custom\")` | Меняет имя сгенерированного метода/класса (спасает от конфликта сигнатур generics) |\n| `@Throws(IOException::class)` | Добавляет `throws IOException` в байткод для Java-вызывающих |\n\n### Платформенные типы (`String!`)\n\nКогда Kotlin вызывает Java-метод без аннотаций `@Nullable` / `@NotNull`, компилятор не знает, может ли вернуться `null`, и отображает тип как **`String!`** (platform type). Правило: всегда сразу присваивайте результат из Java в явно типизированную `val s: String?` (если возможен `null`) или `val s: String` (тогда Kotlin вставит проверку на `null` сразу на границе вызова)."
+    },
+    {
+      "id": "kotlin-измерение-времени-kotlin-time-и-autocloseable",
+      "lang_id": "kotlin",
+      "category": "Интероперабельность и Stdlib",
+      "title": "Измерение времени (kotlin.time) и AutoCloseable",
+      "slug": "измерение-времени-kotlin-time-и-autocloseable",
+      "sort_order": 35,
+      "tags": [
+        "Duration",
+        "TimeSource",
+        "measureTimedValue",
+        "AutoCloseable",
+        "use"
+      ],
+      "content_md": "# Измерение времени (`kotlin.time`) и `AutoCloseable`\n\n## Типобезопасное время: `Duration` и `TimeSource`\n\nСтандартная библиотека `kotlin.time` избавляет от путаницы между миллисекундами, секундами и наносекундами в `Long` (стабилизировано в Kotlin 1.6+, мультиплатформенно):\n\n```kotlin\nimport kotlin.time.Duration\nimport kotlin.time.Duration.Companion.milliseconds\nimport kotlin.time.Duration.Companion.seconds\nimport kotlin.time.TimeSource\nimport kotlin.time.measureTimedValue\n\nfun benchmarkSearch() {\n    val timeout: Duration = 2.seconds + 500.milliseconds\n\n    // Измерение длительности блока с возвратом результата:\n    val (result, elapsed) = measureTimedValue {\n        (1..100_000).sum()\n    }\n    println(\"Сумма: $result, время: ${elapsed.inWholeMilliseconds} мс (лимит: $timeout)\")\n\n    // Монотонный таймер (не зависит от перевода системных часов):\n    val mark = TimeSource.Monotonic.markNow()\n    // ... работа ...\n    if (mark.elapsedNow() > timeout) {\n        println(\"Превышен лимит времени\")\n    }\n}\n```\n\n## Мультиплатформенный `AutoCloseable` и `.use {}`\n\nНачиная с Kotlin 2.0 интерфейс `kotlin.AutoCloseable` и расширение `.use { ... }` доступны не только на JVM, но и в общем коде Kotlin Multiplatform:\n\n```kotlin\nclass TempCursor : AutoCloseable {\n    fun readRow() = \"Строка 1\"\n    override fun close() {\n        println(\"Ресурс закрыт\")\n    }\n}\n\nfun readSafely(): String = TempCursor().use { cursor ->\n    cursor.readRow()\n}\n```"
+    },
+    {
+      "id": "kotlin-тестирование-и-главные-идиомы-kotlin",
+      "lang_id": "kotlin",
+      "category": "Интероперабельность и Stdlib",
+      "title": "Тестирование и главные идиомы Kotlin",
+      "slug": "тестирование-и-главные-идиомы-kotlin",
+      "sort_order": 36,
+      "tags": [
+        "testing",
+        "kotlin-test",
+        "runTest",
+        "idioms",
+        "best-practices"
+      ],
+      "content_md": "# Тестирование и главные идиомы Kotlin\n\n## Юнит-тесты с `kotlin.test` и корутинами (`runTest`)\n\n`runTest` из библиотеки `kotlinx-coroutines-test` мгновенно прокручивает виртуальное время для `delay()`, не заставляя тесты ждать реальные секунды.\n\n```kotlin\nimport kotlinx.coroutines.delay\nimport kotlinx.coroutines.test.runTest\nimport kotlin.test.Test\nimport kotlin.test.assertEquals\nimport kotlin.test.assertTrue\n\nclass SearchEngineTest {\n    @Test\n    fun `поиск возвращает релевантные статьи`() = runTest {\n        delay(5_000) // выполнится мгновенно на виртуальном времени!\n        val results = listOf(\"Корутины\", \"Flow\")\n        assertEquals(2, results.size)\n        assertTrue(\"Flow\" in results)\n    }\n}\n```\n\n## Шпаргалка главных идиом Kotlin\n\n1. **Предпочитайте `val` и иммутабельные коллекции** (`List`, `Map`, `data class` с `copy()`).\n2. **Используйте expression-body** для простых функций: `fun isValid() = count > 0`.\n3. **Заменяйте сложные `if-else` цепочки на `when`** (особенно с `sealed`-типами).\n4. **Ранний возврат с Элвис-оператором:** `val user = currentUser ?: return`.\n5. **Не пишите `!!`** — используйте `?.`, `?:`, `let` или `requireNotNull`.\n6. **Используйте `buildString` / `buildList` / `buildMap`** вместо создания изменяемых коллекций вручную и возврата наружу.\n7. **Используйте именованные аргументы**, если у функции 2+ булевых флага или много параметров одного типа.\n8. **В Android** храните состояние экрана в одном `StateFlow<UiState>`, собирайте его через `collectAsStateWithLifecycle()` и держите `CoroutineScope` в `viewModelScope`."
+    }
+  ]
+}

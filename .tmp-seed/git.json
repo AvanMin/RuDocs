@@ -1,0 +1,186 @@
+{
+  "schema_version": 1,
+  "language": {
+    "id": "git",
+    "name": "Git",
+    "version": "2.45",
+    "icon": "git",
+    "color": "#F05032",
+    "description": "Практический справочник Git: ветвление, merge/rebase, откат ошибок, reflog, stash, cherry-pick и работа с GitHub."
+  },
+  "docs": [
+    {
+      "id": "git-первичная-настройка-init-status-add-и-commit",
+      "lang_id": "git",
+      "category": "Основы",
+      "title": "Первичная настройка, init, status, add и commit",
+      "slug": "первичная-настройка-init-status-add-и-commit",
+      "sort_order": 1,
+      "tags": [
+        "config",
+        "init",
+        "status",
+        "add",
+        "commit",
+        "autocrlf"
+      ],
+      "content_md": "# Первичная настройка, `init`, `status`, `add` и `commit`\n\nВ Git файлы проходят три состояния: **Working Directory** (рабочая папка) → **Staging Area** (индекс) → **Repository** (история коммитов).\n\n## Настройка профиля и окончаний строк\n\n```bash\ngit config --global user.name \"Ваше Имя\"\ngit config --global user.email \"you@example.com\"\ngit config --global init.defaultBranch main\n\n# Рекомендация для кроссплатформенных проектов на Windows:\ngit config --global core.autocrlf input\n```\n\n## Базовый цикл фиксации изменений\n\n```bash\ngit init\ngit status -sb           # компактный статус\n\ngit add src/App.tsx      # добавить конкретный файл\ngit add -p               # интерактивно выбрать отдельные фрагменты (hunks)\ngit add .                # добавить все изменения (с учётом .gitignore)\n\ngit commit -m \"feat: добавить поиск по документации\"\n```"
+    },
+    {
+      "id": "git-просмотр-истории-и-изменений-log-diff-show-blame",
+      "lang_id": "git",
+      "category": "Основы",
+      "title": "Просмотр истории и изменений (log, diff, show, blame)",
+      "slug": "просмотр-истории-и-изменений-log-diff-show-blame",
+      "sort_order": 2,
+      "tags": [
+        "log",
+        "diff",
+        "show",
+        "blame",
+        "grep"
+      ],
+      "content_md": "# Просмотр истории и изменений (`log`, `diff`, `show`, `blame`)\n\n## Сравнение изменений (`diff`)\n\n```bash\ngit diff                  # изменения в рабочей папке (не в индексе)\ngit diff --staged         # изменения, уже добавленные в индекс (готовы к коммиту)\ngit diff main..feature    # разница между двумя ветками\ngit diff --stat           # только список изменённых файлов и число строк\n```\n\n## Удобный просмотр истории (`log` и `show`)\n\n```bash\ngit log --oneline --graph --decorate -n 20\ngit log -p -n 3 src/App.tsx           # история правок конкретного файла с диффами\ngit log --grep=\"kotlin\" --oneline     # поиск коммитов по тексту сообщения\ngit log -S \"fts5\" --oneline           # поиск коммитов, где добавили/удалили строку \"fts5\"\n\ngit show HEAD                         # содержимое последнего коммита\n```\n\n## Кто и когда изменил строку (`blame`)\n\n```bash\ngit blame -L 10,35 src/db/sqliteBackend.ts\n```"
+    },
+    {
+      "id": "git-ветки-создание-переключение-switch-и-удаление",
+      "lang_id": "git",
+      "category": "Ветвление",
+      "title": "Ветки: создание, переключение (switch) и удаление",
+      "slug": "ветки-создание-переключение-switch-и-удаление",
+      "sort_order": 3,
+      "tags": [
+        "branch",
+        "switch",
+        "checkout",
+        "naming"
+      ],
+      "content_md": "# Ветки: создание, переключение (`switch`) и удаление\n\nВетка в Git — это лёгкий указатель (41-байтовый файл с хешем) на конкретный коммит.\n\n## Современные команды (`git switch`)\n\nНачиная с Git 2.23 вместо перегруженного `checkout` рекомендуется использовать `switch` (для веток) и `restore` (для файлов):\n\n```bash\ngit switch -c feat/kotlin-docs    # создать новую ветку и перейти на неё\ngit switch main                 # вернуться на main\n\ngit branch -vv                  # список локальных веток и их связь с origin\ngit branch -m old-name new-name # переименовать ветку\n\ngit branch -d feat/kotlin-docs  # удалить уже слитую ветку\ngit branch -D feat/experiment   # принудительно удалить неслитую ветку\n```\n\n## Популярные префиксы веток\n\n- `feat/...` — новая функциональность;\n- `fix/...` — исправление бага;\n- `docs/...` — обновление документации;\n- `refactor/...` — рефакторинг без изменения поведения."
+    },
+    {
+      "id": "git-merge-rebase-и-разрешение-конфликтов",
+      "lang_id": "git",
+      "category": "Ветвление",
+      "title": "Merge, Rebase и разрешение конфликтов",
+      "slug": "merge-rebase-и-разрешение-конфликтов",
+      "sort_order": 4,
+      "tags": [
+        "merge",
+        "rebase",
+        "conflicts",
+        "fast-forward"
+      ],
+      "content_md": "# `merge`, `rebase` и разрешение конфликтов\n\n## `merge` vs `rebase`\n\n| Операция | Как выглядит история | Когда выбирать |\n| --- | --- | --- |\n| `git merge` | Сохраняет реальную историю и создаёт merge-коммит | Слияние готовой ветки в `main` |\n| `git merge --no-ff` | Всегда создаёт merge-коммит, даже при fast-forward | Фиксация факта фичи/PR в истории |\n| `git rebase` | Переносит ваши коммиты поверх актуального `main` линейно | Обновление своей локальной feature-ветки |\n\n```bash\ngit switch feat/search\ngit rebase main\n```\n\n> Золотое правило `rebase`: никогда не перебазируйте ветки, которые уже запушены и над которыми работают другие люди.\n\n## Разрешение конфликтов\n\nПри конфликте Git помечает спорные места в файле маркерами `<<<<<<<`, `=======`, `>>>>>>>`:\n\n```bash\n# 1. Откройте конфликтующие файлы, оставьте нужный код и удалите маркеры\n# 2. Отметьте файлы как разрешённые:\ngit add .\n\n# 3. Продолжите операцию:\ngit rebase --continue   # если был rebase\ngit commit              # если был merge\n\n# Или отмените всё и верните состояние до конфликта:\ngit rebase --abort      # / git merge --abort\n```"
+    },
+    {
+      "id": "git-отмена-изменений-restore-reset-revert-и-amend",
+      "lang_id": "git",
+      "category": "Исправление ошибок",
+      "title": "Отмена изменений: restore, reset, revert и amend",
+      "slug": "отмена-изменений-restore-reset-revert-и-amend",
+      "sort_order": 5,
+      "tags": [
+        "restore",
+        "reset",
+        "revert",
+        "amend",
+        "undo"
+      ],
+      "content_md": "# Отмена изменений: `restore`, `reset`, `revert` и `--amend`\n\n## Откат несохранённых файлов (`restore`)\n\n```bash\n# Убрать файл из индекса (правки в файле сохранятся)\ngit restore --staged src/App.tsx\n\n# Отменить локальные правки в файле (НЕОБРАТИМО!)\ngit restore src/App.tsx\n```\n\n## Поправить последний коммит (`--amend`)\n\n```bash\ngit add forgotten-file.ts\ngit commit --amend --no-edit          # докинуть файл в последний коммит\ngit commit --amend -m \"Новое сообщение\"\n```\n\n## `reset` (для локальной истории) vs `revert` (для GitHub)\n\n```bash\n# Откатить последний коммит, оставив изменения в индексе (готовыми к коммиту)\ngit reset --soft HEAD~1\n\n# Откатить коммит и индекс, но сохранить правки в файлах\ngit reset --mixed HEAD~1\n\n# Жёсткий откат файлов и коммита (осторожно!)\ngit reset --hard HEAD~1\n\n# Безопасная отмена коммита в общей ветке (создаёт новый обратный коммит)\ngit revert <commit-hash>\n```"
+    },
+    {
+      "id": "git-восстановление-потерянных-коммитов-через-reflog",
+      "lang_id": "git",
+      "category": "Исправление ошибок",
+      "title": "Восстановление потерянных коммитов через reflog",
+      "slug": "восстановление-потерянных-коммитов-через-reflog",
+      "sort_order": 6,
+      "tags": [
+        "reflog",
+        "rescue",
+        "reset",
+        "recovery"
+      ],
+      "content_md": "# Восстановление потерянных коммитов через `reflog`\n\nДаже после неудачного `git reset --hard` или случайного удаления ветки Git ещё около 30 дней хранит локальный журнал всех перемещений `HEAD` — **reflog**.\n\n## Пошаговое спасение\n\n```bash\n# 1. Посмотрите историю перемещений HEAD\ngit reflog\n\n# Пример вывода:\n# a1b2c3d HEAD@{0}: reset: moving to HEAD~2\n# f9e8d7c HEAD@{1}: commit: feat: полная документация Kotlin\n# 4567890 HEAD@{2}: commit: fix: поиск FTS5\n\n# 2. Вернитесь на нужный коммит (или создайте от него новую ветку для безопасности)\ngit switch -c rescue-kotlin f9e8d7c\n```\n\n## Сброс текущей ветки обратно\n\nЕсли нужно просто отменить последний локальный `reset --hard`:\n\n```bash\ngit reset --hard HEAD@{1}\n```"
+    },
+    {
+      "id": "git-удалённые-репозитории-github-fetch-pull-и-push",
+      "lang_id": "git",
+      "category": "Командная работа",
+      "title": "Удалённые репозитории, GitHub, fetch, pull и push",
+      "slug": "удалённые-репозитории-github-fetch-pull-и-push",
+      "sort_order": 7,
+      "tags": [
+        "remote",
+        "origin",
+        "fetch",
+        "pull",
+        "push",
+        "force-with-lease"
+      ],
+      "content_md": "# Удалённые репозитории, GitHub, `fetch`, `pull` и `push`\n\n## Первая публикация локального проекта на GitHub\n\n```bash\ngit remote add origin https://github.com/username/rudocs.git\ngit branch -M main\ngit push -u origin main\n```\n\n## Синхронизация изменений\n\n```bash\n# Скачать метаданные с GitHub и удалить локальные ссылки на уже удалённые ветки\ngit fetch --prune\n\n# Подтянуть изменения с линейным перебазированием (без лишних merge-коммитов)\ngit pull --rebase\n```\n\n## Безопасный force-push после `rebase`\n\nЕсли вы перебазировали **свою личную** ветку и нужно обновить её на GitHub, никогда не используйте `--force` — применяйте `--force-with-lease`:\n\n```bash\ngit push --force-with-lease\n```\n\n`--force-with-lease` проверит, что за это время никто другой не запушил новые коммиты в эту ветку, и не даст случайно затереть чужую работу."
+    },
+    {
+      "id": "git-stash-cherry-pick-и-git-worktree",
+      "lang_id": "git",
+      "category": "Командная работа",
+      "title": "Stash, cherry-pick и git worktree",
+      "slug": "stash-cherry-pick-и-git-worktree",
+      "sort_order": 8,
+      "tags": [
+        "stash",
+        "cherry-pick",
+        "worktree"
+      ],
+      "content_md": "# `stash`, `cherry-pick` и `git worktree`\n\n## Карман для незавершённых правок (`stash`)\n\n```bash\n# Спрятать изменения (включая новые untracked файлы -u) с понятным описанием\ngit stash push -u -m \"wip: стили светлой темы\"\n\ngit stash list            # список отложенных правок\ngit stash show -p stash@{0}\ngit stash pop             # применить последний stash и удалить его из списка\ngit stash apply stash@{1} # применить, не удаляя из списка\n```\n\n## Точечный перенос коммита (`cherry-pick`)\n\n```bash\n# Скопировать конкретный фикс из другой ветки в текущую\ngit cherry-pick a1b2c3d\n```\n\n## Несколько веток одновременно (`worktree`)\n\nЧтобы не делать `stash` и не пересобирать проект при срочном хотфиксе, откройте другую ветку в соседней папке:\n\n```bash\ngit worktree add ../rudocs-hotfix main\n# после исправления:\ngit worktree remove ../rudocs-hotfix\n```"
+    },
+    {
+      "id": "git-интерактивный-rebase-i-squash-и-чистка-истории",
+      "lang_id": "git",
+      "category": "Продвинутое",
+      "title": "Интерактивный rebase (-i): squash и чистка истории",
+      "slug": "интерактивный-rebase-i-squash-и-чистка-истории",
+      "sort_order": 9,
+      "tags": [
+        "rebase",
+        "interactive",
+        "squash",
+        "fixup",
+        "autosquash"
+      ],
+      "content_md": "# Интерактивный `rebase -i`: склейка и чистка истории\n\nПеред созданием Pull Request удобно объединить мелкие черновые коммиты («fix typo», «wip») в один логичный коммит.\n\n## Интерактивное редактирование последних N коммитов\n\n```bash\ngit rebase -i HEAD~4\n```\n\nОсновные команды в открывшемся редакторе:\n- `pick` (`p`) — оставить коммит как есть;\n- `reword` (`r`) — изменить только сообщение коммита;\n- `squash` (`s`) — объединить с предыдущим коммитом и отредактировать сообщение;\n- `fixup` (`f`) — влить в предыдущий коммит, отбросив сообщение;\n- `drop` (`d`) — удалить коммит.\n\n## Быстрый `fixup` без ручной сортировки\n\n```bash\n# Привязать правку к нужному коммиту в истории\ngit commit --fixup <commit-hash>\n\n# Автоматически расставить и влить fixup-коммиты\ngit rebase -i --autosquash main\n```"
+    },
+    {
+      "id": "git-теги-релизов-gitignore-conventional-commits-и-bisect",
+      "lang_id": "git",
+      "category": "Инструменты",
+      "title": "Теги релизов, .gitignore, Conventional Commits и bisect",
+      "slug": "теги-релизов-gitignore-conventional-commits-и-bisect",
+      "sort_order": 10,
+      "tags": [
+        "tag",
+        "gitignore",
+        "bisect",
+        "conventional-commits"
+      ],
+      "content_md": "# Теги релизов, `.gitignore`, Conventional Commits и `bisect`\n\n## Аннотированные теги релизов\n\n```bash\ngit tag -a v0.2.0 -m \"Релиз RuDocs: полная документация Kotlin\"\ngit push origin v0.2.0\ngit tag -l \"v0.*\"\n```\n\n## Очистка отслеживаемых файлов, попавших в `.gitignore`\n\nЕсли вы добавили папку в `.gitignore` уже **после** того, как закоммитили её:\n\n```bash\ngit rm -r --cached dist/\ngit commit -m \"chore: убрать dist из отслеживания git\"\n```\n\n## Поиск коммита с багом методом бинарного поиска (`bisect`)\n\n```bash\ngit bisect start\ngit bisect bad              # текущий коммит сломан\ngit bisect good v0.1.0      # на этом теге всё работало\n# Git переключается на середину истории; проверяйте и вводите good/bad, в конце:\ngit bisect reset\n```\n\n## Формат коммитов (Conventional Commits)\n\n- `feat: ...` — новая функция;\n- `fix: ...` — исправление ошибки;\n- `docs: ...` — изменения в документации;\n- `refactor: ...` — переработка кода;\n- `chore: ...` — конфигурация, зависимости, скрипты."
+    },
+    {
+      "id": "git-git-hooks-clean-archive-и-подпись-коммитов",
+      "lang_id": "git",
+      "category": "Инструменты",
+      "title": "Git Hooks, clean, archive и подпись коммитов",
+      "slug": "git-hooks-clean-archive-и-подпись-коммитов",
+      "sort_order": 11,
+      "tags": [
+        "hooks",
+        "clean",
+        "archive",
+        "signed-commits",
+        "gpg",
+        "ssh"
+      ],
+      "content_md": "# Git Hooks, `clean`, `archive` и подпись коммитов\n\n## Локальные Git Hooks (`.git/hooks/`)\n\nХуки автоматически запускаются перед коммитом (`pre-commit`) или пушем (`pre-push`). Например, `.git/hooks/pre-commit`:\n\n```bash\n#!/bin/sh\nnpm run build\n```\n\n## Удаление неотслеживаемых файлов (`git clean`)\n\n```bash\ngit clean -nd     # сухой прогон (покажет, что будет удалено, ничего не трогая!)\ngit clean -fd     # удалить неотслеживаемые файлы и папки\ngit clean -fdx    # удалить также файлы из .gitignore (осторожно, снесёт node_modules!)\n```\n\n## Экспорт чистого архива без папки `.git`\n\n```bash\ngit archive --format=zip --output=rudocs-src.zip HEAD\n```\n\n## Подпись коммитов через SSH-ключ (Git 2.34+)\n\nНа GitHub значок **Verified** можно получить без настройки GPG — обычным SSH-ключом:\n\n```bash\ngit config --global gpg.format ssh\ngit config --global user.signingkey ~/.ssh/id_ed25519.pub\ngit config --global commit.gpgsign true\n```"
+    }
+  ]
+}

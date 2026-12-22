@@ -1,0 +1,250 @@
+{
+  "schema_version": 1,
+  "language": {
+    "id": "python",
+    "name": "Python",
+    "version": "3.12",
+    "icon": "py",
+    "color": "#3776AB",
+    "description": "Подробный справочник Python 3.12: синтаксис, структуры данных, декораторы, dataclass, pathlib, asyncio и pytest."
+  },
+  "docs": [
+    {
+      "id": "python-синтаксис-переменные-аннотации-типов-и-f-строки",
+      "lang_id": "python",
+      "category": "Основы",
+      "title": "Синтаксис, переменные, аннотации типов и f-строки",
+      "slug": "синтаксис-переменные-аннотации-типов-и-f-строки",
+      "sort_order": 1,
+      "tags": [
+        "синтаксис",
+        "типы",
+        "f-строки",
+        "typing",
+        "None"
+      ],
+      "content_md": "# Синтаксис, переменные, аннотации типов и f-строки\n\nPython использует отступы (стандарт — **4 пробела**) для обозначения блоков кода вместо фигурных скобок.\n\n## Переменные и аннотации типов (Type Hints)\n\nТипизация в Python динамическая, но с Python 3.10+ принято указывать подсказки типов для IDE и линтеров (`mypy`, `pyright`, `ruff`).\n\n```python\napp_name: str = \"RuDocs\"\nversion: float = 3.12\narticles_count: int = 48\nis_offline: bool = True\noptional_note: str | None = None  # синтаксис объединения типов (Python 3.10+)\n```\n\n## Форматирование строк (f-strings)\n\n```python\nuser = \"Алексей\"\nprogress = 0.845\namount = 1_250_000\n\nprint(f\"Привет, {user}! Прогресс: {progress:.1%}\")\nprint(f\"Читаемое число: {amount:,}\")\nprint(f\"{user=}, {len(user)=}\")  # быстрая отладка: user='Алексей', len(user)=7\n```\n\n## Истинность значений (Truthy / Falsy)\n\n| Значение | Приводится к `bool` |\n| --- | --- |\n| `0`, `0.0`, `None`, `False` | `False` |\n| `\"\"`, `[]`, `()`, `{}`, `set()` | `False` |\n| Непустые строки, числа ≠ 0, непустые коллекции | `True` |\n\n> Совет: проверяйте на `None` строго через `if value is None:` или `if value is not None:`, чтобы не спутать `None` с `0` или `\"\"`."
+    },
+    {
+      "id": "python-условия-match-case-циклы-и-enumerate-zip",
+      "lang_id": "python",
+      "category": "Основы",
+      "title": "Условия, match/case, циклы и enumerate/zip",
+      "slug": "условия-match-case-циклы-и-enumerate-zip",
+      "sort_order": 2,
+      "tags": [
+        "if",
+        "match",
+        "case",
+        "for",
+        "while",
+        "enumerate",
+        "zip"
+      ],
+      "content_md": "# Условия, `match/case`, циклы и `enumerate`/`zip`\n\n## Условия и тернарное выражение\n\n```python\nscore = 88\nstatus = \"Зачёт\" if score >= 60 else \"Пересдача\"\n\nif 90 <= score <= 100:  # цепные сравнения поддерживаются из коробки\n    grade = \"A\"\nelif score >= 75:\n    grade = \"B\"\nelse:\n    grade = \"C\"\n```\n\n## Структурный `match / case` (Python 3.10+)\n\n```python\ndef handle_command(cmd: list[str]) -> str:\n    match cmd:\n        case [\"open\", doc_id]:\n            return f\"Открываем {doc_id}\"\n        case [\"search\", *terms] if terms:\n            return f\"Поиск: {' '.join(terms)}\"\n        case [\"quit\" | \"exit\"]:\n            return \"Выход\"\n        case _:\n            return \"Неизвестная команда\"\n```\n\n## Циклы `for`, `enumerate`, `zip` и `else`\n\n```python\nlangs = [\"Python\", \"Kotlin\", \"SQL\"]\nversions = [\"3.12\", \"2.1\", \"3.46\"]\n\n# Индекс + элемент\nfor idx, lang in enumerate(langs, start=1):\n    print(f\"{idx}. {lang}\")\n\n# Параллельный обход нескольких последовательностей\nfor lang, ver in zip(langs, versions, strict=True):\n    print(f\"{lang} v{ver}\")\n\n# Блок else у цикла выполнится, только если цикл НЕ был прерван через break\nfor item in langs:\n    if item == \"Rust\":\n        break\nelse:\n    print(\"Rust не найден в списке\")\n```"
+    },
+    {
+      "id": "python-строки-срезы-и-регулярные-выражения-re",
+      "lang_id": "python",
+      "category": "Основы",
+      "title": "Строки, срезы и регулярные выражения (re)",
+      "slug": "строки-срезы-и-регулярные-выражения-re",
+      "sort_order": 3,
+      "tags": [
+        "str",
+        "slicing",
+        "split",
+        "join",
+        "regex",
+        "re"
+      ],
+      "content_md": "# Строки, срезы и регулярные выражения (`re`)\n\nСтроки в Python неизменяемы (`str`) и хранятся в Unicode.\n\n## Срезы и частые методы\n\n```python\ntext = \"  Kotlin & Python  \"\ncleaned = text.strip().lower()          # \"kotlin & python\"\nwords = cleaned.replace(\"&\", \"\").split() # ['kotlin', 'python']\njoined = \" | \".join(words)               # \"kotlin | python\"\n\n# Проверка префикса/суффикса и удаление в Python 3.9+\nfilename = \"article.md\"\nslug = filename.removesuffix(\".md\")       # \"article\"\nis_md = filename.endswith((\".md\", \".txt\"))\n```\n\n## Регулярные выражения (`re`)\n\nДля регулярных выражений всегда используйте raw-строки `r\"...\"`, чтобы не экранировать `\\d`, `\\s`, `\\w`.\n\n```python\nimport re\n\npattern = re.compile(r\"(?P<lang>[a-z]+)-(?P<num>\\d+)\", re.IGNORECASE)\nmatch = pattern.search(\"Статья: kotlin-28 готово\")\n\nif match:\n    print(match.group(\"lang\"), match.group(\"num\"))  # kotlin 28\n\n# Замена и поиск всех вхождений\ntags = re.findall(r\"#([\\wа-яё-]+)\", \"Изучаем #kotlin и #coroutines-flow\")\nnormalized = re.sub(r\"\\s+\", \" \", \"много   пробелов\").strip()\n```"
+    },
+    {
+      "id": "python-списки-словари-множества-и-comprehensions",
+      "lang_id": "python",
+      "category": "Структуры данных",
+      "title": "Списки, словари, множества и comprehensions",
+      "slug": "списки-словари-множества-и-comprehensions",
+      "sort_order": 4,
+      "tags": [
+        "list",
+        "dict",
+        "set",
+        "tuple",
+        "comprehension",
+        "defaultdict",
+        "Counter"
+      ],
+      "content_md": "# Списки, словари, множества и comprehensions\n\n## `list`, `tuple`, `set`, `dict`\n\n```python\n# Список (изменяемый) и срез\nlangs = [\"Python\", \"Kotlin\", \"SQL\", \"Git\"]\nreversed_langs = langs[::-1]\n\n# Кортеж (неизменяемый, часто для возврата нескольких значений)\ncoords: tuple[int, int] = (10, 20)\n\n# Словарь (сохраняет порядок добавления начиная с Python 3.7+)\nversions = {\"python\": \"3.12\", \"kotlin\": \"2.1\"}\nsql_ver = versions.get(\"sql\", \"не указана\")\nmerged = versions | {\"git\": \"2.45\"}  # объединение словарей (Python 3.9+)\n\n# Множества (уникальные элементы, O(1) проверка вхождения)\na = {\"python\", \"kotlin\", \"sql\"}\nb = {\"kotlin\", \"git\"}\ncommon = a & b     # {'kotlin'}\nunion = a | b\ndiff = a - b       # {'python', 'sql'}\n```\n\n## Comprehensions\n\n```python\nsquares = [x * x for x in range(10) if x % 2 == 0]\nlengths = {lang: len(lang) for lang in langs}\nunique_letters = {ch.lower() for word in langs for ch in word}\n```\n\n## Полезные структуры из `collections`\n\n```python\nfrom collections import Counter, defaultdict\n\n# Подсчёт частоты элементов\ncounts = Counter([\"kotlin\", \"sql\", \"kotlin\", \"git\", \"kotlin\"])\nprint(counts.most_common(2))  # [('kotlin', 3), ('sql', 1)]\n\n# Словарь со значением по умолчанию (без проверок if key not in d)\ngrouped: dict[str, list[str]] = defaultdict(list)\ngrouped[\"kotlin\"].append(\"Корутины\")\ngrouped[\"kotlin\"].append(\"Compose\")\n```"
+    },
+    {
+      "id": "python-функции-args-kwargs-замыкания-и-декораторы",
+      "lang_id": "python",
+      "category": "Функции",
+      "title": "Функции, *args/**kwargs, замыкания и декораторы",
+      "slug": "функции-args-kwargs-замыкания-и-декораторы",
+      "sort_order": 5,
+      "tags": [
+        "def",
+        "args",
+        "kwargs",
+        "decorators",
+        "wraps",
+        "lru_cache"
+      ],
+      "content_md": "# Функции, `*args`/`**kwargs`, замыкания и декораторы\n\n## Параметры функций: позиционные и именованные\n\n```python\ndef create_doc(\n    title: str,\n    /,                   # всё до / — строго позиционные аргументы\n    category: str = \"Общее\",\n    *,                   # всё после * — строго именованные аргументы\n    tags: list[str] | None = None,\n) -> dict:\n    return {\n        \"title\": title,\n        \"category\": category,\n        \"tags\": list(tags) if tags is not None else [],\n    }\n```\n\n> Никогда не ставьте `[]` или `{}` значением аргумента по умолчанию — используйте `None`.\n\n## `*args`, `**kwargs` и декораторы\n\n```python\nfrom functools import lru_cache, wraps\nimport time\nfrom typing import Callable, ParamSpec, TypeVar\n\nP = ParamSpec(\"P\")\nR = TypeVar(\"R\")\n\ndef measure_time(fn: Callable[P, R]) -> Callable[P, R]:\n    @wraps(fn)  # сохраняет __name__ и __doc__ исходной функции\n    def wrapper(*args: P.args, **kwargs: P.kwargs) -> R:\n        start = time.perf_counter()\n        try:\n            return fn(*args, **kwargs)\n        finally:\n            ms = (time.perf_counter() - start) * 1000\n            print(f\"{fn.__name__}: {ms:.2f} мс\")\n    return wrapper\n\n@measure_time\n@lru_cache(maxsize=128)  # встроенное мемоизирование\ndef fib(n: int) -> int:\n    return n if n < 2 else fib(n - 1) + fib(n - 2)\n```"
+    },
+    {
+      "id": "python-ооп-dataclass-protocol-и-свойства",
+      "lang_id": "python",
+      "category": "ООП",
+      "title": "ООП, @dataclass, Protocol и свойства",
+      "slug": "ооп-dataclass-protocol-и-свойства",
+      "sort_order": 6,
+      "tags": [
+        "class",
+        "dataclass",
+        "property",
+        "Protocol",
+        "slots",
+        "abc"
+      ],
+      "content_md": "# ООП, `@dataclass`, `Protocol` и свойства\n\n## `@dataclass` для моделей данных\n\nВ Python 3.10+ можно включать `slots=True` (экономит память и ускоряет доступ к атрибутам) и `frozen=True` (иммутабельность + автоматический `__hash__`).\n\n```python\nfrom dataclasses import dataclass, field\n\n@dataclass(frozen=True, slots=True)\nclass Article:\n    id: str\n    title: str\n    tags: tuple[str, ...] = field(default_factory=tuple)\n\n    @property\n    def short_title(self) -> str:\n        return self.title[:30]\n```\n\n## Утиная типизация со статической проверкой (`Protocol`)\n\n`Protocol` позволяет описывать интерфейсы структурно (класс не обязан явно наследоваться от `Protocol`, достаточно реализовать нужные методы):\n\n```python\nfrom typing import Protocol\n\nclass Searchable(Protocol):\n    def search(self, query: str) -> list[str]: ...\n\nclass SqliteSearch:\n    def search(self, query: str) -> list[str]:\n        return [query]\n\ndef run_search(engine: Searchable, q: str) -> list[str]:\n    return engine.search(q)\n```"
+    },
+    {
+      "id": "python-исключения-менеджеры-контекста-with-и-contextlib",
+      "lang_id": "python",
+      "category": "ООП",
+      "title": "Исключения, менеджеры контекста (with) и contextlib",
+      "slug": "исключения-менеджеры-контекста-with-и-contextlib",
+      "sort_order": 7,
+      "tags": [
+        "try",
+        "except",
+        "raise",
+        "with",
+        "contextmanager",
+        "Suppress"
+      ],
+      "content_md": "# Исключения, менеджеры контекста (`with`) и `contextlib`\n\n## Обработка и цепочки исключений\n\n```python\nclass PackageFormatError(ValueError):\n    \"\"\"Ошибка формата пакета документации.\"\"\"\n\ndef parse_version(raw: str) -> int:\n    try:\n        return int(raw)\n    except ValueError as exc:\n        # from exc сохраняет исходную причину в traceback\n        raise PackageFormatError(f\"Некорректная версия: {raw}\") from exc\n```\n\n## Контекстные менеджеры (`with` и `@contextmanager`)\n\nОператор `with` гарантирует освобождение ресурса (закрытие файла, соединения с БД, блокировки) при любом выходе из блока.\n\n```python\nfrom contextlib import contextmanager, suppress\nimport time\nfrom typing import Iterator\n\n@contextmanager\ndef timer(label: str) -> Iterator[None]:\n    start = time.perf_counter()\n    try:\n        yield\n    finally:\n        print(f\"{label}: {(time.perf_counter() - start) * 1000:.1f} мс\")\n\nwith timer(\"Индексация\"):\n    sum(range(100_000))\n\n# suppress аккуратно игнорирует ожидаемое исключение вместо пустого try/except/pass\nwith suppress(FileNotFoundError):\n    open(\"missing.tmp\").close()\n```"
+    },
+    {
+      "id": "python-файлы-pathlib-json-и-csv",
+      "lang_id": "python",
+      "category": "Стандартная библиотека",
+      "title": "Файлы, pathlib, JSON и CSV",
+      "slug": "файлы-pathlib-json-и-csv",
+      "sort_order": 8,
+      "tags": [
+        "pathlib",
+        "Path",
+        "json",
+        "csv",
+        "utf-8",
+        "files"
+      ],
+      "content_md": "# Файлы, `pathlib`, `json` и `csv`\n\nМодуль `pathlib` заменяет устаревшие `os.path.join()` объектно-ориентированным API.\n\n## Работа с путями и файлами через `Path`\n\n```python\nfrom pathlib import Path\n\ndocs_dir = Path(\"docs-src\") / \"kotlin\"\nmd_files = sorted(docs_dir.rglob(\"*.md\"))\n\nout_file = Path(\"build/summary.txt\")\nout_file.parent.mkdir(parents=True, exist_ok=True)\nout_file.write_text(\"Готово\\n\", encoding=\"utf-8\")\n\ncontent = out_file.read_text(encoding=\"utf-8\")\n```\n\n> На Windows всегда явно указывайте `encoding=\"utf-8\"`, иначе Python может использовать системную кодировку `cp1251`.\n\n## Чтение и запись JSON\n\n```python\nimport json\nfrom pathlib import Path\n\ndata = {\"lang\": \"kotlin\", \"chapters\": 28, \"tags\": [\"основы\", \"android\"]}\n\n# ensure_ascii=False сохраняет кириллицу читаемой без \\u0410...\njson_str = json.dumps(data, ensure_ascii=False, indent=2)\nPath(\"meta.json\").write_text(json_str, encoding=\"utf-8\")\n\nloaded = json.loads(Path(\"meta.json\").read_text(encoding=\"utf-8\"))\n```\n\n## Потоковая обработка больших файлов\n\n```python\nwith Path(\"huge.log\").open(\"r\", encoding=\"utf-8\") as f:\n    for line in f:  # читает построчно, не загружая весь файл в RAM\n        if \"ERROR\" in line:\n            print(line.rstrip())\n```"
+    },
+    {
+      "id": "python-итераторы-генераторы-yield-и-itertools",
+      "lang_id": "python",
+      "category": "Продвинутое",
+      "title": "Итераторы, генераторы (yield) и itertools",
+      "slug": "итераторы-генераторы-yield-и-itertools",
+      "sort_order": 9,
+      "tags": [
+        "yield",
+        "generator",
+        "iterator",
+        "itertools",
+        "batched"
+      ],
+      "content_md": "# Итераторы, генераторы (`yield`) и `itertools`\n\nГенераторы вычисляют элементы лениво (по одному по запросу), что позволяет обрабатывать гигабайтные потоки данных с минимальным расходом памяти.\n\n## Функции-генераторы и `yield from`\n\n```python\nfrom collections.abc import Iterator\n\ndef read_chunks(items: list[int], size: int) -> Iterator[list[int]]:\n    for i in range(0, len(items), size):\n        yield items[i : i + size]\n\ndef flatten(nested: list[list[str]]) -> Iterator[str]:\n    for sublist in nested:\n        yield from sublist  # делегирование вложенному итератору\n```\n\n## Генераторные выражения\n\n```python\ntotal = sum(x * x for x in range(1_000_000))  # память O(1)\n```\n\n## Полезные функции `itertools`\n\n```python\nfrom itertools import batched, chain, islice  # batched появился в Python 3.12\n\n# Разбивка на пакеты по 3 элемента (Python 3.12+)\nfor batch in batched(range(10), 3):\n    print(batch)  # (0, 1, 2), (3, 4, 5), ...\n\n# Объединение нескольких итераторов и взятие первых 5 элементов\nmerged = list(islice(chain([1, 2], [3, 4, 5, 6]), 5))\n```"
+    },
+    {
+      "id": "python-асинхронность-async-await-taskgroup-и-таймауты",
+      "lang_id": "python",
+      "category": "Продвинутое",
+      "title": "Асинхронность: async/await, TaskGroup и таймауты",
+      "slug": "асинхронность-async-await-taskgroup-и-таймауты",
+      "sort_order": 10,
+      "tags": [
+        "async",
+        "await",
+        "asyncio",
+        "TaskGroup",
+        "timeout",
+        "to_thread"
+      ],
+      "content_md": "# Асинхронность: `async`/`await`, `TaskGroup` и таймауты\n\n`asyncio` позволяет выполнять множество I/O-операций конкурентно в одном потоке без создания тяжёлых OS-потоков.\n\n## Конкурентный запуск через `asyncio.TaskGroup` (Python 3.11+)\n\n`TaskGroup` автоматически отменяет все остальные задачи, если одна из них упала с исключением:\n\n```python\nimport asyncio\n\nasync def fetch_pack(name: str, delay: float) -> str:\n    await asyncio.sleep(delay)\n    return f\"Пакет {name} готов\"\n\nasync def main() -> None:\n    async with asyncio.TaskGroup() as tg:\n        t1 = tg.create_task(fetch_pack(\"kotlin\", 0.2))\n        t2 = tg.create_task(fetch_pack(\"sql\", 0.15))\n\n    print(t1.result(), \"|\", t2.result())\n\nasyncio.run(main())\n```\n\n## Таймауты и запуск блокирующего кода\n\n```python\nimport time\n\ndef blocking_hash(data: str) -> int:\n    time.sleep(0.1)\n    return hash(data)\n\nasync def run_safe() -> str:\n    try:\n        async with asyncio.timeout(1.0):\n            # Вынос синхронной блокирующей функции в пул потоков:\n            h = await asyncio.to_thread(blocking_hash, \"rudocs\")\n            return f\"hash={h}\"\n    except TimeoutError:\n        return \"Таймаут\"\n```"
+    },
+    {
+      "id": "python-виртуальные-окружения-pip-pyproject-toml-и-uv",
+      "lang_id": "python",
+      "category": "Инструменты",
+      "title": "Виртуальные окружения, pip, pyproject.toml и uv",
+      "slug": "виртуальные-окружения-pip-pyproject-toml-и-uv",
+      "sort_order": 11,
+      "tags": [
+        "venv",
+        "pip",
+        "pyproject",
+        "uv",
+        "ruff",
+        "dependencies"
+      ],
+      "content_md": "# Виртуальные окружения, `pip`, `pyproject.toml` и `uv`\n\nИзолируйте зависимости каждого проекта с помощью виртуального окружения (`venv`), чтобы пакеты разных проектов не конфликтовали.\n\n## Стандартный `venv` и `pip`\n\n```bash\n# Создание и активация (Windows PowerShell)\npython -m venv .venv\n.\\.venv\\Scripts\\Activate.ps1\n\n# Linux / macOS\npython3 -m venv .venv\nsource .venv/bin/activate\n\n# Установка и фиксация зависимостей\npython -m pip install --upgrade pip\npip install fastapi pytest\npip freeze > requirements.txt\n```\n\n## Современный стандарт `pyproject.toml`\n\n```toml\n[project]\nname = \"rudocs-tools\"\nversion = \"0.1.0\"\nrequires-python = \">=3.11\"\ndependencies = [\n    \"httpx>=0.27\",\n]\n\n[project.optional-dependencies]\ndev = [\"pytest>=8.0\", \"ruff>=0.8\"]\n```\n\n## Быстрый менеджер `uv`\n\n`uv` заменяет `venv`, `pip` и `pyenv`, работая в 10–100 раз быстрее:\n\n```bash\nuv venv\nuv pip install -r requirements.txt\nuv run pytest\n```"
+    },
+    {
+      "id": "python-тестирование-pytest-и-продвинутая-типизация",
+      "lang_id": "python",
+      "category": "Инструменты",
+      "title": "Тестирование (pytest) и продвинутая типизация",
+      "slug": "тестирование-pytest-и-продвинутая-типизация",
+      "sort_order": 12,
+      "tags": [
+        "pytest",
+        "fixture",
+        "parametrize",
+        "Generic",
+        "TypeVar",
+        "TypedDict"
+      ],
+      "content_md": "# Тестирование (`pytest`) и продвинутая типизация\n\n## `pytest`: фикстуры и параметризация\n\n```python\nimport pytest\n\ndef slugify(text: str) -> str:\n    return text.strip().lower().replace(\" \", \"-\")\n\n@pytest.mark.parametrize(\n    (\"raw\", \"expected\"),\n    [\n        (\"Kotlin Flow\", \"kotlin-flow\"),\n        (\"  SQLite FTS5 \", \"sqlite-fts5\"),\n    ],\n)\ndef test_slugify(raw: str, expected: str) -> None:\n    assert slugify(raw) == expected\n\n@pytest.fixture\ndef sample_docs() -> list[str]:\n    return [\"python\", \"kotlin\"]\n\ndef test_contains_kotlin(sample_docs: list[str]) -> None:\n    assert \"kotlin\" in sample_docs\n```\n\n## Новый синтаксис Generics (Python 3.12+) и `TypedDict`\n\nВ Python 3.12 больше не нужно импортировать `TypeVar` и `Generic` для простых обобщений:\n\n```python\nfrom typing import TypedDict\n\nclass DocMeta(TypedDict):\n    id: str\n    title: str\n    sort_order: int\n\ndef first_or_none[T](items: list[T]) -> T | None:\n    return items[0] if items else None\n```"
+    },
+    {
+      "id": "python-datetime-zoneinfo-logging-argparse-и-secrets",
+      "lang_id": "python",
+      "category": "Стандартная библиотека",
+      "title": "datetime (zoneinfo), logging, argparse и secrets",
+      "slug": "datetime-zoneinfo-logging-argparse-и-secrets",
+      "sort_order": 13,
+      "tags": [
+        "datetime",
+        "zoneinfo",
+        "logging",
+        "argparse",
+        "secrets",
+        "hashlib"
+      ],
+      "content_md": "# `datetime` (`zoneinfo`), `logging`, `argparse` и `secrets`\n\n## Работа со временем и часовыми поясами (`zoneinfo`)\n\nНачиная с Python 3.9 часовые пояса IANA встроены через модуль `zoneinfo`. Всегда храните время как **timezone-aware** (`datetime` с `tzinfo`, предпочтительно UTC):\n\n```python\nfrom datetime import datetime, timedelta, timezone\nfrom zoneinfo import ZoneInfo\n\nnow_utc = datetime.now(timezone.utc)\nmoscow_time = now_utc.astimezone(ZoneInfo(\"Europe/Moscow\"))\nnext_week = now_utc + timedelta(days=7)\n\niso = now_utc.isoformat()\nparsed = datetime.fromisoformat(iso)\n```\n\n## Логирование (`logging`) вместо `print()`\n\n```python\nimport logging\n\nlogging.basicConfig(\n    level=logging.INFO,\n    format=\"%(asctime)s [%(levelname)s] %(name)s: %(message)s\",\n)\nlogger = logging.getLogger(\"rudocs.indexer\")\nlogger.info(\"Индексация завершена: %d статей\", 72)\n```\n\n## Безопасная генерация токенов (`secrets`)\n\nДля паролей, ключей и токенов используйте `secrets`, а не `random`:\n\n```python\nimport hashlib\nimport secrets\n\ntoken = secrets.token_urlsafe(32)\ndigest = hashlib.sha256(b\"RuDocs\").hexdigest()\n```"
+    },
+    {
+      "id": "python-потоки-процессы-и-concurrent-futures",
+      "lang_id": "python",
+      "category": "Продвинутое",
+      "title": "Потоки, процессы и concurrent.futures",
+      "slug": "потоки-процессы-и-concurrent-futures",
+      "sort_order": 14,
+      "tags": [
+        "threading",
+        "multiprocessing",
+        "ThreadPoolExecutor",
+        "ProcessPoolExecutor",
+        "GIL"
+      ],
+      "content_md": "# Потоки, процессы и `concurrent.futures`\n\nВ стандартном CPython **GIL** (Global Interpreter Lock) не даёт нескольким потокам одновременно выполнять байткод Python в одном процессе, поэтому выбор инструмента зависит от типа нагрузки:\n\n| Тип задачи | Рекомендуемый инструмент |\n| --- | --- |\n| Массовый I/O (сеть, файлы, БД) | `asyncio` или `ThreadPoolExecutor` |\n| Тяжёлые вычисления CPU (парсинг, математика) | `ProcessPoolExecutor` (`multiprocessing`) |\n\n## Единый интерфейс `concurrent.futures`\n\n```python\nfrom concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor, as_completed\n\ndef fetch_url(url: str) -> str:\n    return f\"OK: {url}\"\n\ndef cpu_heavy(n: int) -> int:\n    return sum(i * i for i in range(n))\n\n# 1. Пул потоков для I/O\nwith ThreadPoolExecutor(max_workers=8) as pool:\n    futures = [pool.submit(fetch_url, f\"https://example.com/{i}\") for i in range(4)]\n    for future in as_completed(futures):\n        print(future.result())\n\n# 2. Пул процессов для CPU (на Windows обязательно внутри if __name__ == \"__main__\":)\nif __name__ == \"__main__\":\n    with ProcessPoolExecutor() as pool:\n        results = list(pool.map(cpu_heavy, [100_000, 200_000]))\n```"
+    }
+  ]
+}

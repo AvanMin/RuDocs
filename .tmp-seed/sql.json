@@ -1,0 +1,194 @@
+{
+  "schema_version": 1,
+  "language": {
+    "id": "sql",
+    "name": "SQL (SQLite)",
+    "version": "SQLite 3.46",
+    "icon": "sql",
+    "color": "#0EA5E9",
+    "description": "Реляционные запросы, CTE и оконные функции, транзакции WAL, FTS5, JSON-функции и оптимизация SQLite."
+  },
+  "docs": [
+    {
+      "id": "sql-select-фильтрация-null-и-сортировка",
+      "lang_id": "sql",
+      "category": "Запросы",
+      "title": "SELECT, фильтрация, NULL и сортировка",
+      "slug": "select-фильтрация-null-и-сортировка",
+      "sort_order": 1,
+      "tags": [
+        "SELECT",
+        "WHERE",
+        "NULL",
+        "LIKE",
+        "ORDER BY",
+        "LIMIT"
+      ],
+      "content_md": "# `SELECT`, фильтрация, `NULL` и сортировка\n\nЛогический порядок выполнения `SELECT`-запроса: `FROM` → `WHERE` → `GROUP BY` → `HAVING` → `SELECT` → `DISTINCT` → `ORDER BY` → `LIMIT`.\n\n## Базовая выборка и операторы фильтрации\n\n```sql\nSELECT DISTINCT id, title, category\nFROM docs\nWHERE lang_id = 'kotlin'\n  AND category IN ('Основы', 'Корутины и Flow')\n  AND sort_order BETWEEN 1 AND 25\n  AND title LIKE '%Flow%'\nORDER BY sort_order ASC, title ASC\nLIMIT 20 OFFSET 0;\n```\n\n## Особое поведение `NULL`\n\nВ SQL `NULL` означает «неизвестное значение». Сравнение `col = NULL` всегда возвращает `UNKNOWN` (ложно).\n\n```sql\n-- Правильная проверка на NULL:\nSELECT id, name FROM languages WHERE description IS NOT NULL;\n\n-- Подстановка значения по умолчанию:\nSELECT name, COALESCE(description, 'Описание отсутствует') AS desc_text\nFROM languages;\n```"
+    },
+    {
+      "id": "sql-агрегация-group-by-having-и-case",
+      "lang_id": "sql",
+      "category": "Запросы",
+      "title": "Агрегация, GROUP BY, HAVING и CASE",
+      "slug": "агрегация-group-by-having-и-case",
+      "sort_order": 2,
+      "tags": [
+        "COUNT",
+        "SUM",
+        "GROUP BY",
+        "HAVING",
+        "CASE",
+        "FILTER"
+      ],
+      "content_md": "# Агрегация, `GROUP BY`, `HAVING` и `CASE`\n\n`WHERE` фильтрует отдельные строки **до** группировки, а `HAVING` фильтрует уже сформированные группы **после** агрегации.\n\n## Группировка и агрегатные функции\n\n```sql\nSELECT\n  lang_id,\n  COUNT(*) AS total_docs,\n  COUNT(DISTINCT category) AS categories_count,\n  MIN(sort_order) AS first_order,\n  MAX(sort_order) AS last_order\nFROM docs\nGROUP BY lang_id\nHAVING COUNT(*) >= 4\nORDER BY total_docs DESC;\n```\n\n## Условная агрегация в SQLite (`FILTER (WHERE ...)`)\n\nSQLite поддерживает элегантный синтаксис `FILTER` вместо громоздкого `SUM(CASE WHEN ... END)`:\n\n```sql\nSELECT\n  d.lang_id,\n  COUNT(*) AS total,\n  COUNT(*) FILTER (WHERE s.is_learned = 1) AS learned_count,\n  COUNT(*) FILTER (WHERE s.is_bookmarked = 1) AS bookmarked_count\nFROM docs d\nLEFT JOIN doc_state s ON s.doc_id = d.id\nGROUP BY d.lang_id;\n```\n\n## Условные выражения (`CASE`)\n\n```sql\nSELECT\n  title,\n  CASE\n    WHEN sort_order <= 5 THEN 'Базовый'\n    WHEN sort_order <= 18 THEN 'Средний'\n    ELSE 'Продвинутый'\n  END AS difficulty\nFROM docs\nWHERE lang_id = 'kotlin';\n```"
+    },
+    {
+      "id": "sql-объединения-таблиц-join-union-и-подзапросы",
+      "lang_id": "sql",
+      "category": "Запросы",
+      "title": "Объединения таблиц (JOIN), UNION и подзапросы",
+      "slug": "объединения-таблиц-join-union-и-подзапросы",
+      "sort_order": 3,
+      "tags": [
+        "JOIN",
+        "INNER JOIN",
+        "LEFT JOIN",
+        "UNION",
+        "EXISTS"
+      ],
+      "content_md": "# Объединения таблиц (`JOIN`), `UNION` и подзапросы\n\n## Основные виды `JOIN`\n\n| Тип | Результат |\n| --- | --- |\n| `INNER JOIN` | Только строки с совпадениями в обеих таблицах |\n| `LEFT JOIN` | Все строки левой таблицы + совпадения из правой (или `NULL`) |\n| `CROSS JOIN` | Все возможные пары строк (декартово произведение) |\n\n```sql\nSELECT\n  l.name AS language,\n  d.title,\n  COALESCE(s.is_learned, 0) AS is_learned\nFROM docs d\nINNER JOIN languages l ON l.id = d.lang_id\nLEFT JOIN doc_state s ON s.doc_id = d.id\nWHERE l.is_downloaded = 1;\n```\n\n## Поиск отсутствующих связей через `NOT EXISTS`\n\n`NOT EXISTS` обычно безопаснее `NOT IN` (т.к. `NOT IN` ломается при наличии `NULL` в подзапросе):\n\n```sql\nSELECT d.id, d.title\nFROM docs d\nWHERE NOT EXISTS (\n  SELECT 1 FROM doc_state s\n  WHERE s.doc_id = d.id AND s.is_learned = 1\n);\n```\n\n## Объединение выборок (`UNION` vs `UNION ALL`)\n\n- `UNION` удаляет дубликаты (требует дополнительной сортировки/хеширования).\n- `UNION ALL` просто склеивает результаты и работает заметно быстрее."
+    },
+    {
+      "id": "sql-cte-with-и-оконные-функции-window-functions",
+      "lang_id": "sql",
+      "category": "Продвинутые запросы",
+      "title": "CTE (WITH) и оконные функции (Window Functions)",
+      "slug": "cte-with-и-оконные-функции-window-functions",
+      "sort_order": 4,
+      "tags": [
+        "CTE",
+        "WITH",
+        "RECURSIVE",
+        "OVER",
+        "PARTITION BY",
+        "ROW_NUMBER"
+      ],
+      "content_md": "# CTE (`WITH`) и оконные функции\n\n## Обобщённые табличные выражения (`WITH`)\n\n```sql\nWITH progress AS (\n  SELECT\n    d.lang_id,\n    COUNT(*) AS total,\n    COUNT(*) FILTER (WHERE s.is_learned = 1) AS learned\n  FROM docs d\n  LEFT JOIN doc_state s ON s.doc_id = d.id\n  GROUP BY d.lang_id\n)\nSELECT\n  l.name,\n  p.learned || ' / ' || p.total AS ratio,\n  ROUND(100.0 * p.learned / p.total, 1) AS percent\nFROM languages l\nJOIN progress p ON p.lang_id = l.id;\n```\n\n## Оконные функции (`OVER`, `PARTITION BY`, `ROW_NUMBER`)\n\nВ отличие от `GROUP BY`, оконные функции **не схлопывают строки**, а вычисляют агрегат или ранг по «окну» вокруг каждой строки:\n\n```sql\nSELECT\n  lang_id,\n  category,\n  title,\n  ROW_NUMBER() OVER (PARTITION BY lang_id ORDER BY sort_order ASC) AS num_in_lang,\n  COUNT(*) OVER (PARTITION BY lang_id, category) AS docs_in_category\nFROM docs;\n```\n\n## Популярные оконные функции\n\n| Функция | Назначение |\n| --- | --- |\n| `ROW_NUMBER()` | Сквозной номер строки `1, 2, 3, ...` в окне |\n| `RANK()` / `DENSE_RANK()` | Ранг с пропусками (`1,1,3`) или без пропусков (`1,1,2`) |\n| `LAG(col)` / `LEAD(col)` | Значение из предыдущей / следующей строки окна |\n| `SUM(x) OVER (ORDER BY ...)` | Накопительный итог (running total) |"
+    },
+    {
+      "id": "sql-insert-update-delete-returning-и-upsert",
+      "lang_id": "sql",
+      "category": "Изменение данных",
+      "title": "INSERT, UPDATE, DELETE, RETURNING и UPSERT",
+      "slug": "insert-update-delete-returning-и-upsert",
+      "sort_order": 5,
+      "tags": [
+        "INSERT",
+        "UPDATE",
+        "DELETE",
+        "UPSERT",
+        "ON CONFLICT",
+        "RETURNING"
+      ],
+      "content_md": "# `INSERT`, `UPDATE`, `DELETE`, `RETURNING` и `UPSERT`\n\n## `UPSERT` (`ON CONFLICT DO UPDATE`)\n\nИдеально для импорта или обновления пакетов документации без потери внешних связей:\n\n```sql\nINSERT INTO docs (id, lang_id, category, title, slug, content_md, tags, sort_order)\nVALUES ('kt-1', 'kotlin', 'Основы', 'Введение', 'intro', '# Введение', '[\"intro\"]', 1)\nON CONFLICT(id) DO UPDATE SET\n  category = excluded.category,\n  title = excluded.title,\n  content_md = excluded.content_md,\n  tags = excluded.tags,\n  sort_order = excluded.sort_order;\n```\n\n## `RETURNING` (SQLite 3.35+)\n\nПозволяет получить вставленные, обновлённые или удалённые строки одним запросом без повторного `SELECT`:\n\n```sql\nUPDATE doc_state\nSET is_learned = 1, updated_at = unixepoch()\nWHERE doc_id = 'kotlin-coroutines'\nRETURNING doc_id, is_learned, updated_at;\n```\n\n## Безопасный `UPDATE` и `DELETE`\n\nПеред выполнением `DELETE FROM table WHERE ...` в консоли полезно сначала запустить `SELECT * FROM table WHERE ...`, чтобы убедиться в условии фильтрации."
+    },
+    {
+      "id": "sql-схема-бд-типы-sqlite-strict-и-индексы",
+      "lang_id": "sql",
+      "category": "Схема БД",
+      "title": "Схема БД, типы SQLite, STRICT и индексы",
+      "slug": "схема-бд-типы-sqlite-strict-и-индексы",
+      "sort_order": 6,
+      "tags": [
+        "CREATE TABLE",
+        "STRICT",
+        "FOREIGN KEY",
+        "INDEX",
+        "CHECK"
+      ],
+      "content_md": "# Схема БД, типы SQLite, `STRICT` и индексы\n\nВ SQLite по умолчанию используется динамическая типизация столбцов (Type Affinity), но начиная с **SQLite 3.37+** можно добавлять ключевое слово `STRICT` для жёсткой проверки типов.\n\n## Таблицы, ограничения и `FOREIGN KEY`\n\n```sql\nPRAGMA foreign_keys = ON;\n\nCREATE TABLE IF NOT EXISTS languages (\n  id TEXT PRIMARY KEY,\n  name TEXT NOT NULL,\n  version TEXT NOT NULL,\n  is_downloaded INTEGER NOT NULL DEFAULT 0 CHECK (is_downloaded IN (0, 1))\n) STRICT;\n\nCREATE TABLE IF NOT EXISTS docs (\n  id TEXT PRIMARY KEY,\n  lang_id TEXT NOT NULL,\n  category TEXT NOT NULL,\n  title TEXT NOT NULL,\n  sort_order INTEGER NOT NULL DEFAULT 0,\n  FOREIGN KEY (lang_id) REFERENCES languages(id) ON DELETE CASCADE\n) STRICT;\n```\n\n## Индексы (обычные, составные и частичные)\n\n```sql\n-- Составной индекс ускоряет фильтрацию по lang_id + сортировку по sort_order\nCREATE INDEX IF NOT EXISTS idx_docs_lang_order ON docs(lang_id, sort_order);\n\n-- Частичный индекс занимает меньше места и индексирует только избранные записи\nCREATE INDEX IF NOT EXISTS idx_bookmarked_only\nON doc_state(doc_id)\nWHERE is_bookmarked = 1;\n```"
+    },
+    {
+      "id": "sql-транзакции-wal-режим-и-оптимизация-sqlite",
+      "lang_id": "sql",
+      "category": "SQLite",
+      "title": "Транзакции, WAL-режим и оптимизация SQLite",
+      "slug": "транзакции-wal-режим-и-оптимизация-sqlite",
+      "sort_order": 7,
+      "tags": [
+        "transactions",
+        "WAL",
+        "PRAGMA",
+        "performance",
+        "busy_timeout"
+      ],
+      "content_md": "# Транзакции, режим WAL и оптимизация SQLite\n\n## Рекомендуемые `PRAGMA` при открытии базы\n\n```sql\nPRAGMA journal_mode = WAL;        -- параллельное чтение при записи\nPRAGMA synchronous = NORMAL;      -- оптимальный баланс скорости и надёжности в WAL\nPRAGMA foreign_keys = ON;         -- контроль внешних ключей\nPRAGMA busy_timeout = 5000;       -- ждать до 5 сек вместо ошибки SQLITE_BUSY\n```\n\n## Зачем оборачивать массовые операции в транзакцию\n\nБез явной транзакции каждый `INSERT` в SQLite — это отдельная транзакция с записью на диск. При импорте 300 статей без транзакции загрузка может занять несколько секунд, а **в одной транзакции — ~5–15 мс**:\n\n```sql\nBEGIN IMMEDIATE TRANSACTION;\n-- 300 операций INSERT / UPDATE\nCOMMIT;\n```\n\n> Используйте `BEGIN IMMEDIATE` перед записью при конкурентном доступе, чтобы избежать тупика обновления блокировки (deadlock при апгрейде SHARED → RESERVED)."
+    },
+    {
+      "id": "sql-полнотекстовый-поиск-fts5-и-bm25",
+      "lang_id": "sql",
+      "category": "SQLite",
+      "title": "Полнотекстовый поиск FTS5 и bm25()",
+      "slug": "полнотекстовый-поиск-fts5-и-bm25",
+      "sort_order": 8,
+      "tags": [
+        "FTS5",
+        "bm25",
+        "snippet",
+        "unicode61",
+        "fulltext"
+      ],
+      "content_md": "# Полнотекстовый поиск FTS5 и `bm25()`\n\nРасширение **FTS5** встроено в SQLite и строит инвертированный индекс для мгновенного полнотекстового поиска по тысячам статей.\n\n## Создание FTS5-таблицы\n\n```sql\nCREATE VIRTUAL TABLE IF NOT EXISTS docs_fts USING fts5(\n  doc_id UNINDEXED,\n  lang_id UNINDEXED,\n  title,\n  tags,\n  content_md,\n  tokenize = 'unicode61'\n);\n```\n\n- `UNINDEXED` хранит поле (например, `doc_id`) для быстрого `JOIN`, но не тратит место в поисковом индексе.\n- `tokenize = 'unicode61'` корректно разбивает на токены как латиницу, так и кириллицу.\n\n## Поиск с весами полей (`bm25`) и префиксами (`*`)\n\n```sql\nSELECT\n  d.id,\n  d.title,\n  snippet(docs_fts, 4, '[', ']', '…', 16) AS preview,\n  bm25(docs_fts, 0.0, 0.0, 10.0, 6.0, 1.0) AS rank\nFROM docs_fts\nINNER JOIN docs d ON d.id = docs_fts.doc_id\nWHERE docs_fts MATCH '\"корутин\"* AND \"flow\"*'\nORDER BY rank ASC\nLIMIT 25;\n```\n\n> В `bm25()` чем **меньше** число (более отрицательное), тем **выше** релевантность, поэтому сортировка всегда `ORDER BY rank ASC`."
+    },
+    {
+      "id": "sql-json-функции-и-работа-с-датами-в-sqlite",
+      "lang_id": "sql",
+      "category": "SQLite",
+      "title": "JSON-функции и работа с датами в SQLite",
+      "slug": "json-функции-и-работа-с-датами-в-sqlite",
+      "sort_order": 9,
+      "tags": [
+        "json",
+        "json_extract",
+        "json_each",
+        "datetime",
+        "unixepoch"
+      ],
+      "content_md": "# JSON-функции и работа с датами в SQLite\n\nSQLite умеет парсить и запрашивать JSON прямо в SQL (расширение JSON1 встроено по умолчанию).\n\n## Работа с JSON (`->`, `->>`, `json_each`)\n\n```sql\n-- Стрелка ->> извлекает значение как SQL-текст/число (без JSON-кавычек)\nSELECT\n  id,\n  tags ->> '$[0]' AS primary_tag\nFROM docs\nWHERE lang_id = 'kotlin';\n\n-- Разворачивание JSON-массива tags в отдельные строки для поиска или статистики\nSELECT\n  j.value AS tag,\n  COUNT(*) AS usage_count\nFROM docs d, json_each(d.tags) j\nGROUP BY j.value\nORDER BY usage_count DESC\nLIMIT 10;\n```\n\n## Даты и время в SQLite\n\nВ SQLite нет отдельного типа `DATETIME` — время хранят либо в ISO-8601 строке (`TEXT`), либо как Unix timestamp (`INTEGER`).\n\n```sql\nSELECT\n  unixepoch() AS now_sec,\n  datetime('now', 'localtime') AS local_iso,\n  datetime(updated_at, 'unixepoch', 'localtime') AS formatted_updated\nFROM doc_state;\n```"
+    },
+    {
+      "id": "sql-explain-query-plan-и-миграции-схемы-бд",
+      "lang_id": "sql",
+      "category": "SQLite",
+      "title": "EXPLAIN QUERY PLAN и миграции схемы БД",
+      "slug": "explain-query-plan-и-миграции-схемы-бд",
+      "sort_order": 10,
+      "tags": [
+        "EXPLAIN QUERY PLAN",
+        "SCAN",
+        "SEARCH",
+        "migrations",
+        "user_version"
+      ],
+      "content_md": "# `EXPLAIN QUERY PLAN` и миграции схемы БД\n\n## Анализ производительности запросов\n\n```sql\nEXPLAIN QUERY PLAN\nSELECT id, title FROM docs\nWHERE lang_id = 'kotlin'\nORDER BY sort_order ASC;\n```\n\nНа что смотреть в выводе:\n- **`SEARCH docs USING INDEX idx_docs_lang_order`** — отлично, используется индекс!\n- **`SCAN docs`** — полный перебор всех строк таблицы (добавьте индекс на поля из `WHERE` / `JOIN`).\n- **`USE TEMP B-TREE FOR ORDER BY`** — дополнительная сортировка в памяти (можно устранить составным индексом).\n\n## Версионирование миграций через `PRAGMA user_version`\n\nSQLite хранит целое число версии схемы прямо в заголовке файла БД:\n\n```sql\nPRAGMA user_version; -- возвращает 0 для новой БД\n\n-- После применения миграции v1 -> v2:\nPRAGMA user_version = 2;\n```"
+    },
+    {
+      "id": "sql-представления-view-триггеры-rowid-и-generated-столбцы",
+      "lang_id": "sql",
+      "category": "Схема БД",
+      "title": "Представления (VIEW), триггеры, ROWID и GENERATED столбцы",
+      "slug": "представления-view-триггеры-rowid-и-generated-столбцы",
+      "sort_order": 11,
+      "tags": [
+        "VIEW",
+        "TRIGGER",
+        "ROWID",
+        "AUTOINCREMENT",
+        "GENERATED",
+        "FTS5"
+      ],
+      "content_md": "# `VIEW`, триггеры, `ROWID` и вычисляемые столбцы\n\n## Представления (`VIEW`)\n\n```sql\nCREATE VIEW IF NOT EXISTS v_learned_articles AS\nSELECT\n  d.id,\n  l.name AS language_name,\n  d.category,\n  d.title\nFROM docs d\nJOIN languages l ON l.id = d.lang_id\nJOIN doc_state s ON s.doc_id = d.id\nWHERE s.is_learned = 1;\n```\n\n## Триггеры для автосинхронизации FTS5\n\n```sql\nCREATE TRIGGER IF NOT EXISTS docs_ai AFTER INSERT ON docs BEGIN\n  INSERT INTO docs_fts (doc_id, lang_id, title, tags, content_md)\n  VALUES (new.id, new.lang_id, new.title, new.tags, new.content_md);\nEND;\n\nCREATE TRIGGER IF NOT EXISTS docs_ad AFTER DELETE ON docs BEGIN\n  DELETE FROM docs_fts WHERE doc_id = old.id;\nEND;\n```\n\n## `INTEGER PRIMARY KEY` vs `AUTOINCREMENT` и вычисляемые столбцы\n\n- В SQLite столбец `INTEGER PRIMARY KEY` автоматически является псевдонимом быстрого 64-битного `ROWID` — ключевое слово `AUTOINCREMENT` **не нужно** в 99% случаев (оно добавляет лишнюю таблицу `sqlite_sequence` и замедляет вставку).\n- **Вычисляемые столбцы (`GENERATED ALWAYS AS`, SQLite 3.31+):**\n\n```sql\nCREATE TABLE articles_meta (\n  id TEXT PRIMARY KEY,\n  title TEXT NOT NULL,\n  title_lower TEXT GENERATED ALWAYS AS (lower(title)) STORED\n);\n```"
+    }
+  ]
+}
